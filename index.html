@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MBRT Dashboard</title>
-    <!-- SheetJS Library for Excel Export -->
+    <title>MBRT & Spoilage Premium Dashboard</title>
+    <!-- SheetJS Library for Excel Export & Import -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <!-- html2canvas Library for Image Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <!-- Google Fonts Plus Jakarta Sans -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- FontAwesome for Report Export Icons -->
+    <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -20,7 +20,7 @@
             --text-muted: #74847e;
             --primary: #588157;
             --primary-soft: #eef4ee;
-            --border-subtle: rgba(0, 0, 0, 0.04);
+            --border-subtle: rgba(0, 0, 0, 0.05);
             --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.03);
             --green: #2b9348;
             --green-bg: #e9f5ed;
@@ -49,11 +49,12 @@
 
         .app-container {
             max-width: 420px;
+            width: 100%;
             margin: 0 auto;
-            padding: 1.25rem 1rem;
+            padding: 1rem 0.75rem;
             display: flex;
             flex-direction: column;
-            gap: 1.1rem;
+            gap: 1rem;
         }
 
         .top-bar {
@@ -63,35 +64,15 @@
             padding: 0.25rem;
         }
 
-        .user-profile {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .avatar {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: #d8f3dc;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            color: var(--primary);
-            border: 2px solid #fff;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-        }
-
         .user-greeting h2 {
-            font-size: 1.05rem;
+            font-size: 1rem;
             font-weight: 800;
             color: var(--text-main);
             letter-spacing: -0.02em;
         }
 
         .user-greeting p {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 600;
             color: var(--text-muted);
         }
@@ -99,12 +80,13 @@
         .top-actions {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.4rem;
+            position: relative;
         }
 
         .icon-btn {
-            width: 40px;
-            height: 40px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
             background: var(--card-bg);
             border: 1px solid var(--border-subtle);
@@ -115,52 +97,79 @@
             cursor: pointer;
             box-shadow: 0 4px 12px rgba(0,0,0,0.03);
             transition: all 0.2s ease;
+            flex-shrink: 0;
         }
         .icon-btn:hover {
             background: var(--primary-soft);
             color: var(--primary);
         }
 
-        .pill-switcher {
+        /* Modern Grid Tab Navigation Bar Optimized for Mobile View */
+        .modern-nav-tabs {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            background: #e2e8e4;
+            grid-template-columns: repeat(4, 1fr);
+            background: var(--card-bg);
             padding: 4px;
-            border-radius: 99px;
-            gap: 4px;
+            border-radius: 1.25rem;
+            gap: 3px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-subtle);
         }
 
-        .pill-btn {
+        .nav-tab-pill {
             border: none;
             background: transparent;
-            padding: 0.7rem;
-            border-radius: 99px;
-            font-size: 0.75rem;
+            padding: 0.5rem 0.2rem;
+            border-radius: 1rem;
+            font-size: 0.6rem;
             font-weight: 700;
             color: var(--text-muted);
             cursor: pointer;
-            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            transition: all 0.2s ease;
+            text-align: center;
         }
 
-        .pill-btn.active {
+        .nav-tab-pill i {
+            font-size: 0.95rem;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8faf9;
+            transition: all 0.2s;
+        }
+
+        .nav-tab-pill.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .nav-tab-pill.active i {
             background: var(--card-bg);
-            color: var(--text-main);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
         }
 
         .glass-card {
             background: var(--card-bg);
             border-radius: 1.5rem;
-            padding: 1.25rem;
+            padding: 1.15rem;
             box-shadow: var(--shadow-card);
             border: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
-            gap: 0.85rem;
+            gap: 0.8rem;
         }
 
         .card-label {
-            font-size: 0.65rem;
+            font-size: 0.62rem;
             text-transform: uppercase;
             letter-spacing: 0.08em;
             font-weight: 800;
@@ -170,25 +179,33 @@
         .filter-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 0.75rem;
+            gap: 0.65rem;
         }
 
         .input-group {
             display: flex;
             flex-direction: column;
-            gap: 0.35rem;
+            gap: 0.3rem;
         }
 
         .custom-input, .custom-select {
-            width: 100%;
+            width: 100% !important;
+            max-width: 100% !important;
             background: #f8faf9;
             border: 1px solid #edf2f0;
             border-radius: 1rem;
-            padding: 0.75rem 0.85rem;
+            padding: 0.7rem 0.8rem;
             font-size: 0.78rem;
             font-weight: 700;
             color: var(--text-main);
             outline: none;
+            display: block;
+            box-sizing: border-box;
+        }
+
+        select.custom-select {
+            appearance: menulist;
+            -webkit-appearance: menulist;
         }
 
         .primary-btn {
@@ -197,7 +214,7 @@
             color: #ffffff;
             border: none;
             border-radius: 1rem;
-            padding: 0.9rem;
+            padding: 0.85rem;
             font-size: 0.8rem;
             font-weight: 800;
             cursor: pointer;
@@ -213,17 +230,17 @@
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 0.6rem;
+            gap: 0.5rem;
         }
 
         .stat-card {
-            border-radius: 1.2rem;
-            padding: 0.85rem 0.6rem;
+            border-radius: 1.1rem;
+            padding: 0.75rem 0.5rem;
             display: flex;
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 0.2rem;
+            gap: 0.15rem;
             border: 1px solid transparent;
         }
 
@@ -231,119 +248,124 @@
         .stat-card.amber { background: var(--amber-bg); border-color: #f5e3e6; color: var(--amber); }
         .stat-card.red { background: var(--red-bg); border-color: #f7dcdf; color: var(--red); }
 
-        .stat-card .val { font-size: 1.15rem; font-weight: 900; }
-        .stat-card .lbl { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; }
+        .stat-card .val { font-size: 1.1rem; font-weight: 900; }
+        .stat-card .lbl { font-size: 0.55rem; font-weight: 800; text-transform: uppercase; }
 
-        .queue-container { display: flex; flex-direction: column; gap: 0.6rem; }
-        .queue-header-bar { display: flex; justify-content: space-between; align-items: center; background: #e9f5ed; padding: 0.6rem 1rem; border-radius: 1rem; border: 1px solid #d1ebd6; color: var(--green); cursor: pointer; }
-        .queue-header-bar span { font-size: 0.72rem; font-weight: 800; }
-        .queue-badge { background: var(--green); color: #fff; padding: 0.15rem 0.55rem; border-radius: 99px; font-size: 0.65rem; font-weight: 900; }
+        .queue-container { display: flex; flex-direction: column; gap: 0.5rem; }
+        .queue-header-bar { display: flex; justify-content: space-between; align-items: center; background: #e9f5ed; padding: 0.55rem 0.85rem; border-radius: 1rem; border: 1px solid #d1ebd6; color: var(--green); cursor: pointer; }
+        .queue-header-bar span { font-size: 0.7rem; font-weight: 800; }
+        .queue-badge { background: var(--green); color: #fff; padding: 0.12rem 0.5rem; border-radius: 99px; font-size: 0.62rem; font-weight: 900; }
         
-        .queue-item { background: var(--card-bg); border-radius: 1.2rem; padding: 0.85rem 1rem; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card); }
-        .queue-info h4 { font-size: 0.82rem; font-weight: 800; }
-        .queue-info p { font-size: 0.68rem; font-weight: 600; color: var(--text-muted); }
-        .queue-actions { display: flex; gap: 0.4rem; }
+        .queue-item { background: var(--card-bg); border-radius: 1.1rem; padding: 0.75rem 0.85rem; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card); }
+        .queue-info h4 { font-size: 0.8rem; font-weight: 800; }
+        .queue-info p { font-size: 0.65rem; font-weight: 600; color: var(--text-muted); }
+        .queue-actions { display: flex; gap: 0.35rem; }
 
         .action-icon-btn {
-            width: 34px; height: 34px; border-radius: 10px; border: none;
+            width: 32px; height: 32px; border-radius: 9px; border: none;
             display: flex; align-items: center; justify-content: center; cursor: pointer;
         }
         .btn-edit-q { background: #eef4ee; color: var(--primary); }
         .btn-done-q { background: var(--text-main); color: #fff; }
-        .action-icon-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+        .action-icon-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
 
         .report-header-flex { display: flex; justify-content: space-between; align-items: center; padding: 0.2rem; }
-        .report-title { font-size: 0.82rem; font-weight: 800; text-transform: uppercase; }
-        .records-count-pill { background: #e2e8e4; color: var(--text-muted); padding: 0.2rem 0.6rem; border-radius: 99px; font-size: 0.68rem; font-weight: 800; }
-        .reports-list { display: flex; flex-direction: column; gap: 0.75rem; }
+        .report-title { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; }
+        .records-count-pill { background: #e2e8e4; color: var(--text-muted); padding: 0.18rem 0.55rem; border-radius: 99px; font-size: 0.65rem; font-weight: 800; }
+        .reports-list { display: flex; flex-direction: column; gap: 0.65rem; }
 
         .mbrt-card {
-            background: var(--card-bg); border-radius: 1.3rem; padding: 1rem;
+            background: var(--card-bg); border-radius: 1.2rem; padding: 0.9rem;
             box-shadow: var(--shadow-card); border: 1px solid var(--border-subtle);
-            position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 0.75rem;
+            position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 0.65rem;
         }
         .mbrt-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--primary); }
+        .mbrt-card.spoilage-card::before { background: var(--red); }
+        
         .mbrt-card-top { display: flex; justify-content: space-between; align-items: center; }
-        .card-title-group { display: flex; align-items: center; gap: 0.6rem; }
-        .token-index { background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 0.72rem; padding: 0.25rem 0.55rem; border-radius: 0.6rem; }
-        .card-title-group h3 { font-size: 0.88rem; font-weight: 800; }
-        .card-crud-btns { display: flex; gap: 0.35rem; }
-        .mini-crud-btn { padding: 0.35rem 0.6rem; border-radius: 0.6rem; border: none; font-size: 0.65rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.25rem; }
+        .card-title-group { display: flex; align-items: center; gap: 0.5rem; }
+        .token-index { background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 0.5rem; }
+        .spoilage-card .token-index { background: var(--red-bg); color: var(--red); }
+        .card-title-group h3 { font-size: 0.85rem; font-weight: 800; }
+        .card-crud-btns { display: flex; gap: 0.3rem; }
+        .mini-crud-btn { padding: 0.3rem 0.55rem; border-radius: 0.5rem; border: none; font-size: 0.62rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 0.2rem; }
         .mini-edit { background: #f0f4f8; color: #2563eb; }
         .mini-del { background: #fef2f2; color: #dc2626; }
-        .mini-crud-btn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
+        .mini-crud-btn svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; }
 
-        .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
-        .metric-box { background: #f8faf9; border-radius: 0.8rem; padding: 0.5rem 0.2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid #edf2f0; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+        .metric-box { background: #f8faf9; border-radius: 0.75rem; padding: 0.45rem 0.15rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid #edf2f0; }
         .metric-box.highlight-curr { background: #eef4ee; border-color: #d1ebd6; }
         .metric-box.highlight-diff-pos { background: #e9f5ed; border-color: #c8ebd1; }
         .metric-box.highlight-diff-neg { background: #fbebee; border-color: #f7dcdf; }
         .metric-box.highlight-qty { background: #f4f4f6; border-color: #e4e4e9; }
-        .metric-box span { font-size: 0.55rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.15rem; }
-        .metric-box strong { font-size: 0.72rem; font-weight: 900; }
+        .metric-box span { font-size: 0.5rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.1rem; }
+        .metric-box strong { font-size: 0.7rem; font-weight: 900; }
         .metric-box.highlight-curr strong { color: var(--primary); }
         .metric-box strong.pos { color: var(--green); }
         .metric-box strong.neg { color: var(--red); }
 
-        .card-remark { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); background: #f8faf9; padding: 0.4rem 0.75rem; border-radius: 0.6rem; display: flex; justify-content: space-between; align-items: center; }
-        .card-time-badge { background: var(--purple-bg); color: var(--purple); padding: 0.3rem 0.75rem; border-radius: 0.6rem; display: flex; align-items: center; gap: 0.4rem; font-weight: 800; font-size: 0.72rem; }
+        .card-remark { font-size: 0.65rem; font-weight: 700; color: var(--text-muted); background: #f8faf9; padding: 0.35rem 0.65rem; border-radius: 0.5rem; display: flex; justify-content: space-between; align-items: center; }
 
         /* Calendar Styling */
         .calendar-card {
             background: var(--card-bg);
-            border-radius: 1.75rem;
-            padding: 1.25rem;
+            border-radius: 1.5rem;
+            padding: 1.15rem;
             box-shadow: var(--shadow-card);
             border: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
-            gap: 1rem;
+            gap: 0.85rem;
+            width: 100%;
+            max-width: 100%;
         }
         .cal-header-display {
             background: #f4eee6;
-            border-radius: 1.2rem;
-            padding: 1rem 1.25rem;
+            border-radius: 1.1rem;
+            padding: 0.9rem 1.1rem;
             display: flex;
             flex-direction: column;
-            gap: 0.2rem;
+            gap: 0.15rem;
         }
-        .cal-header-year { font-size: 0.7rem; font-weight: 800; color: var(--text-muted); }
-        .cal-header-date { font-size: 1.25rem; font-weight: 900; color: var(--text-main); }
+        .cal-header-year { font-size: 0.68rem; font-weight: 800; color: var(--text-muted); }
+        .cal-header-date { font-size: 1.15rem; font-weight: 900; color: var(--text-main); }
         
         .cal-legend-row {
             display: flex;
             align-items: center;
-            gap: 1rem;
-            font-size: 0.68rem;
+            gap: 0.75rem;
+            font-size: 0.65rem;
             font-weight: 700;
             color: var(--text-muted);
-            padding: 0 0.2rem;
+            padding: 0 0.1rem;
             flex-wrap: wrap;
         }
         .legend-dot {
-            width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px;
+            width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 3px;
         }
 
         .cal-nav-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0 0.25rem;
-            gap: 0.5rem;
+            padding: 0 0.1rem;
+            gap: 0.4rem;
         }
         .cal-nav-btn {
-            background: #f0f4f8; border: none; width: 32px; height: 32px; border-radius: 50%;
+            background: #f0f4f8; border: none; width: 30px; height: 30px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-main); font-weight: 800; flex-shrink: 0;
         }
 
         .cal-grid {
             display: grid;
             grid-template-columns: repeat(7, 1fr);
-            gap: 6px;
+            gap: 5px;
             text-align: center;
+            width: 100%;
         }
         .cal-wk-day {
-            font-size: 0.65rem; font-weight: 800; color: var(--text-muted); padding-bottom: 0.25rem;
+            font-size: 0.62rem; font-weight: 800; color: var(--text-muted); padding-bottom: 0.2rem;
         }
         .cal-day-cell {
             aspect-ratio: 1;
@@ -351,68 +373,92 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            border-radius: 12px;
-            font-size: 0.78rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.2s ease;
             background: #f8faf9;
             color: var(--text-main);
             position: relative;
+            width: 100%;
         }
         .cal-day-cell:hover { filter: brightness(0.95); }
         .cal-day-cell.other-month { color: #cbd5e1; background: transparent !important; }
         .cal-day-cell.selected { border: 2px solid var(--text-main); }
         .cal-day-cell.today-highlight { box-shadow: inset 0 0 0 2px var(--primary); }
-        
+
+        .cal-day-cell span { z-index: 2; }
+        .cal-dot-spoiler { position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--red); z-index: 2; }
+
         .cal-day-cell.route-bg { background: #dcd6f7; color: #3c096c; }
         .cal-day-cell.center-bg { background: #d8f3dc; color: #1b4332; }
         .cal-day-cell.both-bg { background: linear-gradient(135deg, #dcd6f7 50%, #d8f3dc 50%); color: #1b2622; }
 
-        .cal-day-cell span { z-index: 2; }
-
         .cal-shift-cards-container {
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
+            gap: 0.65rem;
         }
-        .cal-shift-card {
-            background: var(--card-bg);
-            border-radius: 1rem;
-            padding: 0.85rem 1rem;
-            border: 1px solid var(--border-subtle);
-            box-shadow: var(--shadow-card);
+        .shift-card-new {
+            background: #ffffff;
+            border-radius: 1.15rem;
+            padding: 0.75rem 0.85rem;
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.03);
+            border: 1px solid var(--border-subtle);
             cursor: pointer;
-            transition: transform 0.15s ease, border-color 0.15s ease;
+            transition: transform 0.15s ease;
         }
-        .cal-shift-card:hover {
-            border-color: var(--primary);
-            transform: translateY(-1px);
-        }
-        .cal-shift-info h4 {
-            font-size: 0.8rem;
-            font-weight: 800;
-            color: var(--text-main);
-            margin-bottom: 0.1rem;
-        }
-        .cal-shift-info p {
-            font-size: 0.68rem;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-        .cal-shift-badge {
-            font-size: 0.68rem;
-            font-weight: 800;
-            padding: 0.3rem 0.6rem;
-            border-radius: 99px;
-            background: var(--primary-soft);
-            color: var(--primary);
+        .shift-card-new:hover { transform: translateY(-1px); border-color: var(--primary); }
+        .shift-left-block {
             display: flex;
             align-items: center;
-            gap: 0.3rem;
+            gap: 0.65rem;
+            background: #f3f0fb;
+            padding: 0.45rem 0.65rem;
+            border-radius: 0.85rem;
+            width: 110px;
+        }
+        .shift-left-block.evening { background: #eaf2ff; }
+        .shift-icon { font-size: 1.1rem; color: #7b2cbf; }
+        .shift-left-block.evening .shift-icon { color: #2563eb; }
+        .shift-title { font-size: 0.75rem; font-weight: 900; color: #1b2622; line-height: 1.1; }
+        
+        .shift-metrics-grid {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        .shift-metric-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 0.65rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+        }
+        .metric-route { background: #f3f0fb; border-color: #e2d9fc; color: #7b2cbf; }
+        .metric-center { background: #eef9f0; border-color: #d1ebd6; color: #2b9348; }
+        .metric-spoil { background: #fbebee; border-color: #f7dcdf; color: #bc4749; }
+        .shift-metric-box .m-val { font-size: 0.8rem; font-weight: 900; line-height: 1; }
+        .shift-metric-box .m-lbl { font-size: 0.45rem; font-weight: 800; text-transform: uppercase; margin-top: 2px; }
+
+        .shift-arrow-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #eaf2ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            font-weight: 800;
         }
 
         .modal-overlay {
@@ -422,11 +468,11 @@
         }
         .modal-overlay.open { opacity: 1; pointer-events: auto; }
         .modal-card {
-            background: var(--card-bg); width: 100%; max-width: 360px; border-radius: 1.75rem; padding: 1.5rem;
-            box-shadow: 0 25px 50px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 1rem;
+            background: var(--card-bg); width: 100%; max-width: 360px; border-radius: 1.5rem; padding: 1.25rem;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 0.85rem;
         }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #edf2f0; padding-bottom: 0.75rem; }
-        .modal-header h3 { font-size: 0.85rem; font-weight: 800; text-transform: uppercase; color: var(--primary); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #edf2f0; padding-bottom: 0.65rem; }
+        .modal-header h3 { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; color: var(--primary); }
         .close-modal-btn { background: none; border: none; font-size: 1.1rem; font-weight: 700; color: var(--text-muted); cursor: pointer; }
         .hidden { display: none !important; }
     </style>
@@ -436,15 +482,12 @@
     <div class="app-container">
         <!-- Top Bar -->
         <header class="top-bar">
-            <div class="user-profile">
-                <div class="avatar"><span id="userInitials">PS</span></div>
-                <div class="user-greeting">
-                    <h2 id="greetingName">Hello, Quality Analyst</h2>
-                    <p>Methylene Blue Reduction Test</p>
-                </div>
+            <div class="user-greeting">
+                <h2>Hello, Quality Analyst</h2>
+                <p>MBRT and Spoilage Reports</p>
             </div>
             <div class="top-actions">
-                <!-- Toggle Button for Calendar View -->
+                <!-- Calendar View Toggle Button -->
                 <button class="icon-btn" onclick="toggleCalendarView()" aria-label="Toggle Calendar View" title="Switch to Calendar View">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                 </button>
@@ -459,6 +502,26 @@
             </div>
         </header>
 
+        <!-- Modern Mobile-Optimized Grid Tab Navigation Bar -->
+        <div class="modern-nav-tabs">
+            <button id="navTabRoute" class="nav-tab-pill active" onclick="switchMode('route')">
+                <i class="fa-solid fa-route" style="color: #588157;"></i>
+                <span>Route</span>
+            </button>
+            <button id="navTabCenter" class="nav-tab-pill" onclick="switchMode('center')">
+                <i class="fa-solid fa-building-user" style="color: #2b9348;"></i>
+                <span>Center</span>
+            </button>
+            <button id="navTabSpoilage" class="nav-tab-pill" onclick="switchMode('spoilage')">
+                <i class="fa-solid fa-triangle-exclamation" style="color: #bc4749;"></i>
+                <span>Spoilage</span>
+            </button>
+            <button id="navTabStatement" class="nav-tab-pill" onclick="switchMode('statement')">
+                <i class="fa-solid fa-file-lines" style="color: #2563eb;"></i>
+                <span>Statement</span>
+            </button>
+        </div>
+
         <!-- CALENDAR PAGE VIEW CONTAINER -->
         <div id="calendarPageView" class="calendar-card hidden">
             <div class="cal-header-display">
@@ -469,13 +532,14 @@
             <div class="cal-legend-row">
                 <span><i class="legend-dot" style="background: var(--purple);"></i>Route-wise</span>
                 <span><i class="legend-dot" style="background: var(--green);"></i>Center-wise</span>
+                <span><i class="legend-dot" style="background: var(--red);"></i>Spoilage</span>
             </div>
 
             <!-- Calendar Navigation with Month & Year Jump Options -->
             <div class="cal-nav-bar">
                 <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
                 <div style="display: flex; gap: 0.35rem; align-items: center;">
-                    <select id="calMonthSelect" class="custom-select" style="padding: 0.35rem 0.6rem; font-size: 0.75rem; width: auto;" onchange="onCalendarJumpChange()">
+                    <select id="calMonthSelect" class="custom-select" style="padding: 0.3rem 0.5rem; font-size: 0.72rem; width: auto;" onchange="onCalendarJumpChange()">
                         <option value="0">January</option>
                         <option value="1">February</option>
                         <option value="2">March</option>
@@ -489,7 +553,7 @@
                         <option value="10">November</option>
                         <option value="11">December</option>
                     </select>
-                    <select id="calYearSelect" class="custom-select" style="padding: 0.35rem 0.6rem; font-size: 0.75rem; width: auto;" onchange="onCalendarJumpChange()">
+                    <select id="calYearSelect" class="custom-select" style="padding: 0.3rem 0.5rem; font-size: 0.72rem; width: auto;" onchange="onCalendarJumpChange()">
                         <!-- Dynamically populated years -->
                     </select>
                 </div>
@@ -508,14 +572,9 @@
 
         <!-- ORIGINAL DASHBOARD CONTENT -->
         <div id="originalDashboardView" style="display: flex; flex-direction: column; gap: 1.1rem;">
-            <!-- Mode Switcher -->
-            <div class="pill-switcher">
-                <button id="tabRoute" class="pill-btn active" onclick="switchMode('route')">Route-wise</button>
-                <button id="tabCenter" class="pill-btn" onclick="switchMode('center')">Center-wise</button>
-            </div>
 
             <!-- Filters -->
-            <div class="glass-card">
+            <div id="topFilterCard" class="glass-card">
                 <div class="filter-row">
                     <div class="input-group">
                         <label class="card-label">Date</label>
@@ -555,6 +614,88 @@
                 <button class="primary-btn" onclick="startTimer('center')">Start Center Test</button>
             </div>
 
+            <!-- SPOILAGE INPUT SECTION -->
+            <div id="sectionSpoilage" class="glass-card hidden">
+                <span class="card-label">Add Spoilage Entry</span>
+                <div class="filter-row">
+                    <div class="input-group">
+                        <label class="card-label">Center Code</label>
+                        <input type="text" id="spoilageCenterCode" class="custom-input" placeholder="e.g. 3015">
+                    </div>
+                    <div class="input-group">
+                        <label class="card-label">Spoilage Type</label>
+                        <select id="spoilageTypeSelect" class="custom-select" onchange="onSpoilageTypeChanged()">
+                            <option value="Cob positive">Cob positive</option>
+                            <option value="Alcohol 65%" selected>Alcohol 65%</option>
+                            <option value="Warning">Warning</option>
+                            <option value="Sugar">Sugar</option>
+                            <option value="Urea">Urea</option>
+                            <option value="Salt">Salt</option>
+                            <option value="Manual Type">Manual Type...</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="spoilageManualContainer" class="input-group hidden">
+                    <label class="card-label">Custom Spoilage Name</label>
+                    <input type="text" id="spoilageCustomName" class="custom-input" placeholder="Enter custom type">
+                </div>
+                <div class="filter-row">
+                    <div class="input-group">
+                        <label class="card-label">Quantity (Qty)</label>
+                        <input type="number" inputmode="decimal" id="spoilageQty" class="custom-input" placeholder="Qty">
+                    </div>
+                    <div class="input-group">
+                        <label class="card-label">Remark (Last 30 Days)</label>
+                        <input type="text" id="spoilageRemark" class="custom-input" placeholder="Auto count remarks">
+                    </div>
+                </div>
+                <button class="primary-btn" style="background: #bc4749;" onclick="saveSpoilageEntry()">Save Spoilage Entry</button>
+            </div>
+
+            <!-- STATEMENT SECTION -->
+            <div id="sectionStatement" class="glass-card hidden">
+                <span class="card-label">Spoilage Statement Report</span>
+                <div class="filter-row">
+                    <div class="input-group">
+                        <label class="card-label">Filter Range</label>
+                        <select id="statementFilterType" onchange="toggleStatementDateInputs()" class="custom-select">
+                            <option value="daily">Single Date & Shift</option>
+                            <option value="range">Between Dates (Range)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label class="card-label">Center Search</label>
+                        <input type="text" id="statementCenterSearch" oninput="onStatementFilterChanged()" class="custom-input" placeholder="e.g. 3015">
+                    </div>
+                </div>
+
+                <div id="statementDailyWrap" class="filter-row">
+                    <div class="input-group">
+                        <label class="card-label">Date</label>
+                        <input type="date" id="statementDate" onchange="onStatementFilterChanged()" class="custom-input">
+                    </div>
+                    <div class="input-group">
+                        <label class="card-label">Shift</label>
+                        <select id="statementShift" onchange="onStatementFilterChanged()" class="custom-select">
+                            <option value="Both" selected>Both Shifts (Morning & Evening)</option>
+                            <option value="M">Morning (M)</option>
+                            <option value="E">Evening (E)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="statementRangeWrap" class="filter-row hidden">
+                    <div class="input-group">
+                        <label class="card-label">From Date</label>
+                        <input type="date" id="statementFromDate" onchange="onStatementFilterChanged()" class="custom-input">
+                    </div>
+                    <div class="input-group">
+                        <label class="card-label">To Date</label>
+                        <input type="date" id="statementToDate" onchange="onStatementFilterChanged()" class="custom-input">
+                    </div>
+                </div>
+            </div>
+
             <!-- Active Queue -->
             <div id="activeQueueContainer" class="queue-container hidden">
                 <div class="queue-header-bar" id="queueHeaderBar" onclick="handleQueueHeaderClick()">
@@ -564,15 +705,21 @@
                 <div id="activeQueueList" class="queue-container"></div>
             </div>
 
-            <!-- Statistics -->
-            <div class="stats-grid">
+            <!-- Statistics (MBRT) -->
+            <div id="statsGridRouteCenter" class="stats-grid">
                 <div class="stat-card green"><span id="statAbove1" class="val">0</span><span class="lbl">&gt; 1 hr</span></div>
                 <div class="stat-card amber"><span id="statBelow1" class="val">0</span><span class="lbl">30M - 1HR</span></div>
                 <div class="stat-card red"><span id="statBelow30" class="val">0</span><span class="lbl">&lt; 30 min</span></div>
             </div>
 
+            <!-- Statistics (Spoilage Total Qty Card) -->
+            <div id="statsGridSpoilage" class="glass-card hidden" style="background: #fbebee; border-color: #f7dcdf; text-align: center; padding: 0.85rem;">
+                <span id="statTotalSpoilageQty" class="val" style="font-size: 1.4rem; font-weight: 900; color: #bc4749;">0.0</span>
+                <span class="lbl" style="font-size: 0.65rem; font-weight: 800; text-transform: uppercase; color: #bc4749;">Total Spoilage Qty</span>
+            </div>
+
             <!-- Report Header -->
-            <div class="report-header-flex">
+            <div class="report-header-flex" id="reportHeaderFlexContainer">
                 <div id="reportListTitle" class="report-title">Route-wise Report</div>
                 <span id="recordCountBadge" class="records-count-pill">0 Records</span>
             </div>
@@ -596,11 +743,11 @@
                     <span id="syncStatusText" style="font-size: 0.65rem; color: var(--text-muted); text-align: center; font-weight: 700;"></span>
                 </div>
                 <div class="input-group">
-                    <label class="card-label">JSON Database Backup</label>
+                    <label class="card-label">Excel Database Backup & Bulk Upload</label>
                     <div style="display: flex; gap: 0.5rem;">
-                        <button class="primary-btn" style="background: #f0f4f8; color: var(--text-main);" onclick="exportJsonBackup()">Export JSON</button>
-                        <button class="primary-btn" style="background: #eef4ee; color: var(--primary);" onclick="document.getElementById('importJsonFile').click()">Import JSON</button>
-                        <input type="file" id="importJsonFile" accept=".json" onchange="importJsonBackup(event)" class="hidden">
+                        <button class="primary-btn" style="background: #f0f4f8; color: var(--text-main);" onclick="exportExcelDatabase()">Export Excel DB</button>
+                        <button class="primary-btn" style="background: #eef4ee; color: var(--primary);" onclick="document.getElementById('importExcelFile').click()">Import Excel DB</button>
+                        <input type="file" id="importExcelFile" accept=".xlsx, .xls, .csv" onchange="importExcelDatabase(event)" class="hidden">
                     </div>
                 </div>
                 <div class="input-group">
@@ -614,7 +761,7 @@
 
     <!-- DOWNLOAD POPUP MODAL -->
     <div id="downloadModal" class="modal-overlay">
-        <div class="modal-card" style="max-width: 380px;">
+        <div class="modal-card" style="max-width: 340px;">
             <div class="modal-header" style="border-bottom: none; padding-bottom: 0rem;">
                 <div>
                     <h3 style="font-size: 1.05rem; font-weight: 900; color: var(--text-main); text-transform: none;">Download Data</h3>
@@ -623,25 +770,15 @@
                 <button class="close-modal-btn" onclick="closeDownloadModal()">✕</button>
             </div>
             <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-top: 0.25rem;">
-                <div onclick="exportDetailedListFromModal()" style="background: #f8faf9; border: 1px solid #edf2f0; border-radius: 1rem; padding: 1rem 0.75rem; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; transition: all 0.2s;">
-                    <i class="fa-solid fa-file-excel" style="font-size: 1.35rem; color: var(--primary);"></i>
-                    <div style="font-size: 0.78rem; font-weight: 800; color: var(--text-main);">Detailed List</div>
-                    <div style="font-size: 0.62rem; color: var(--text-muted); font-weight: 700;">All Entries (.xlsx)</div>
+                <div onclick="exportExcelFromModal()" style="background: #f8faf9; border: 1px solid #edf2f0; border-radius: 1rem; padding: 1.1rem 0.75rem; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; transition: all 0.2s;">
+                    <i class="fa-solid fa-file-excel" style="font-size: 1.5rem; color: var(--primary);"></i>
+                    <div style="font-size: 0.78rem; font-weight: 800; color: var(--text-main);">Excel File</div>
+                    <div style="font-size: 0.62rem; color: var(--text-muted); font-weight: 700;">(.xlsx)</div>
                 </div>
-                <div onclick="exportSummaryExcelFromModal()" style="background: #f8faf9; border: 1px solid #edf2f0; border-radius: 1rem; padding: 1rem 0.75rem; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; transition: all 0.2s;">
-                    <i class="fa-solid fa-chart-column" style="font-size: 1.35rem; color: #2563eb;"></i>
-                    <div style="font-size: 0.78rem; font-weight: 800; color: var(--text-main);">Summary Excel</div>
-                    <div style="font-size: 0.62rem; color: var(--text-muted); font-weight: 700;">Shift Report (.xlsx)</div>
-                </div>
-                <div onclick="openImagePreviewModalFromDownload()" style="background: #f8faf9; border: 1px solid #edf2f0; border-radius: 1rem; padding: 1rem 0.75rem; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; transition: all 0.2s;">
-                    <i class="fa-solid fa-image" style="font-size: 1.35rem; color: #b5838d;"></i>
+                <div onclick="openImagePreviewModalFromDownload()" style="background: #f8faf9; border: 1px solid #edf2f0; border-radius: 1rem; padding: 1.1rem 0.75rem; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; transition: all 0.2s;">
+                    <i class="fa-solid fa-image" style="font-size: 1.5rem; color: #b5838d;"></i>
                     <div style="font-size: 0.78rem; font-weight: 800; color: var(--text-main);">Summary Image</div>
-                    <div style="font-size: 0.62rem; color: var(--text-muted); font-weight: 700;">Export PNG</div>
-                </div>
-                <div onclick="exportSummaryPdfFromModal()" style="background: #f8faf9; border: 1px solid #edf2f0; border-radius: 1rem; padding: 1rem 0.75rem; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; transition: all 0.2s;">
-                    <i class="fa-solid fa-file-pdf" style="font-size: 1.35rem; color: #bc4749;"></i>
-                    <div style="font-size: 0.78rem; font-weight: 800; color: var(--text-main);">Summary PDF</div>
-                    <div style="font-size: 0.62rem; color: var(--text-muted); font-weight: 700;">Vector PDF</div>
+                    <div style="font-size: 0.62rem; color: var(--text-muted); font-weight: 700;">(.jpg)</div>
                 </div>
             </div>
             <button class="primary-btn" style="background: #f0f4f8; color: var(--text-main); margin-top: 0.25rem;" onclick="closeDownloadModal()">Close</button>
@@ -652,7 +789,7 @@
     <div id="imagePreviewModal" class="modal-overlay">
         <div class="modal-card" style="max-width: 680px; max-height: 90vh; overflow-y: auto;">
             <div class="modal-header">
-                <h3>Desktop-Matched Report Export</h3>
+                <h3 id="imgModalHeaderTitle">Desktop-Matched Report Export</h3>
                 <button class="close-modal-btn" onclick="closeImagePreviewModal()">✕</button>
             </div>
             <p style="font-size: 0.68rem; color: var(--text-muted);">Preview of your exact desktop-matched professional report card ready for image download:</p>
@@ -668,13 +805,13 @@
                     <div style="border: 1.5px solid #041c3c; border-radius: 12px; overflow: hidden; margin-bottom: 1.25rem;">
                         <table id="imgExportTable" style="width: 100%; border-collapse: collapse; font-size: 0.7rem; text-align: left; white-space: nowrap;">
                             <thead>
-                                <tr style="background: #1b4332; color: #ffffff;">
-                                    <th style="padding: 11px 14px; font-weight: 800; text-align: left;"><i class="fa-solid fa-route" style="font-size:9px; margin-right:6px; opacity:0.85;"></i><span id="imgTableHeaderName">Route</span></th>
-                                    <th style="padding: 11px 14px; font-weight: 800; text-align: center;"><i class="fa-solid fa-stopwatch" style="font-size:9px; margin-right:6px; opacity:0.85;"></i>Current hr</th>
-                                    <th style="padding: 11px 14px; font-weight: 800; text-align: center;"><i class="fa-solid fa-clock-rotate-left" style="font-size:9px; margin-right:6px; opacity:0.85;"></i>Prev hr</th>
-                                    <th style="padding: 11px 14px; font-weight: 800; text-align: center;"><i class="fa-solid fa-arrow-trend-up" style="font-size:9px; margin-right:6px; opacity:0.85;"></i>Improve</th>
-                                    <th style="padding: 11px 14px; font-weight: 800; text-align: center;"><i class="fa-solid fa-bottle-water" style="font-size:9px; margin-right:6px; opacity:0.85;"></i>Qty (L)</th>
-                                    <th style="padding: 11px 14px; font-weight: 800; text-align: left;"><i class="fa-regular fa-comment-dots" style="font-size:9px; margin-right:6px; opacity:0.85;"></i>Remark</th>
+                                <tr style="background: #1b4332; color: #ffffff;" id="imgExportTheadTr">
+                                    <th style="padding: 11px 14px; font-weight: 800; text-align: left;"><span id="imgTableHeaderName">Route</span></th>
+                                    <th style="padding: 11px 14px; font-weight: 800; text-align: center;">Current hr</th>
+                                    <th style="padding: 11px 14px; font-weight: 800; text-align: center;">Prev hr</th>
+                                    <th style="padding: 11px 14px; font-weight: 800; text-align: center;">Improve</th>
+                                    <th style="padding: 11px 14px; font-weight: 800; text-align: center;">Qty (L)</th>
+                                    <th style="padding: 11px 14px; font-weight: 800; text-align: left;">Remark</th>
                                 </tr>
                             </thead>
                             <tbody id="imgExportTbody"></tbody>
@@ -682,11 +819,7 @@
                     </div>
 
                     <div id="imgExportStats" style="background: transparent; padding: 4px 0px; border: none; display: flex; justify-content: flex-end; align-items: center;">
-                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                            <span style="padding: 5px 12px; border-radius: 8px; background: #ecfdf5; color: #065f46; font-weight: 700; font-size: 11px; border: 1px solid #a7f3d0;">&gt;1 Hr: <span id="imgStatAbove1">0</span> <span id="imgLabelAbove1">Routes</span></span>
-                            <span style="padding: 5px 12px; border-radius: 8px; background: #fffbeb; color: #92400e; font-weight: 700; font-size: 11px; border: 1px solid #fde68a;">30M - 1 Hr: <span id="imgStatBelow1">0</span> <span id="imgLabelBelow1">Routes</span></span>
-                            <span style="padding: 5px 12px; border-radius: 8px; background: #fff1f2; color: #9f1239; font-weight: 700; font-size: 11px; border: 1px solid #fecdd3;">&lt;30: <span id="imgStatBelow30">0</span> <span id="imgLabelBelow30">Routes</span></span>
-                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;" id="imgExportStatsInner"></div>
                     </div>
                 </div>
             </div>
@@ -756,32 +889,58 @@
 
     <!-- EDIT RECORD MODAL -->
     <div id="editModal" class="modal-overlay">
-        <div class="modal-card">
+        <div class="modal-card" style="max-height: 90vh; overflow-y: auto;">
             <div class="modal-header">
-                <h3>Edit Record</h3>
+                <h3 id="editModalHeaderTitle">Edit Record</h3>
                 <button class="close-modal-btn" onclick="closeEditModal()">✕</button>
             </div>
             <input type="hidden" id="editRecordId">
+            <input type="hidden" id="editRecordMode">
+            
             <div class="input-group" id="editRouteGroup">
-                <label class="card-label">Route Name</label>
+                <label class="card-label" id="editRouteLabel">Route Name</label>
                 <select id="editRouteInput" class="custom-select"></select>
             </div>
             <div class="input-group hidden" id="editCenterCodeGroup">
                 <label class="card-label">Center Code</label>
                 <input type="text" id="editCenterCodeInput" class="custom-input" placeholder="e.g. 251">
             </div>
-            <div class="filter-row">
-                <div class="input-group"><label class="card-label">Current Hr</label><input type="number" inputmode="numeric" id="editCurrHr" class="custom-input" placeholder="hr"></div>
-                <div class="input-group"><label class="card-label">Current Min</label><input type="number" inputmode="numeric" id="editCurrMin" class="custom-input" placeholder="min"></div>
+
+            <div id="mbrtEditFields">
+                <div class="filter-row">
+                    <div class="input-group"><label class="card-label">Current Hr</label><input type="number" inputmode="numeric" id="editCurrHr" class="custom-input" placeholder="hr"></div>
+                    <div class="input-group"><label class="card-label">Current Min</label><input type="number" inputmode="numeric" id="editCurrMin" class="custom-input" placeholder="min"></div>
+                </div>
+                <div class="filter-row">
+                    <div class="input-group"><label class="card-label">Prev Hr</label><input type="number" inputmode="numeric" id="editPrevHr" class="custom-input" placeholder="hr"></div>
+                    <div class="input-group"><label class="card-label">Prev Min</label><input type="number" inputmode="numeric" id="editPrevMin" class="custom-input" placeholder="min"></div>
+                </div>
             </div>
-            <div class="filter-row">
-                <div class="input-group"><label class="card-label">Prev Hr</label><input type="number" inputmode="numeric" id="editPrevHr" class="custom-input" placeholder="hr"></div>
-                <div class="input-group"><label class="card-label">Prev Min</label><input type="number" inputmode="numeric" id="editPrevMin" class="custom-input" placeholder="min"></div>
+
+            <div id="spoilageEditFields" class="hidden">
+                <div class="input-group">
+                    <label class="card-label">Spoilage Type</label>
+                    <select id="editSpoilageType" class="custom-select" onchange="onEditSpoilageTypeChanged()">
+                        <option value="Cob positive">Cob positive</option>
+                        <option value="Alcohol 65%">Alcohol 65%</option>
+                        <option value="Warning">Warning</option>
+                        <option value="Sugar">Sugar</option>
+                        <option value="Urea">Urea</option>
+                        <option value="Salt">Salt</option>
+                        <option value="Manual Type">Manual Type...</option>
+                    </select>
+                </div>
+                <div class="input-group hidden" id="editSpoilageCustomContainer">
+                    <label class="card-label">Custom Spoilage Name</label>
+                    <input type="text" id="editSpoilageCustomName" class="custom-input">
+                </div>
             </div>
-            <div class="filter-row">
-                <div class="input-group"><label class="card-label">Quantity (L)</label><input type="text" id="editQty" class="custom-input"></div>
+
+            <div class="filter-row" style="margin-top: 0.5rem;">
+                <div class="input-group"><label class="card-label">Quantity (L)</label><input type="number" inputmode="decimal" id="editQty" class="custom-input"></div>
                 <div class="input-group"><label class="card-label">Remark</label><input type="text" id="editRemark" class="custom-input"></div>
             </div>
+
             <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
                 <button class="primary-btn" style="background: #f0f4f8; color: var(--text-main);" onclick="closeEditModal()">Cancel</button>
                 <button class="primary-btn" onclick="saveEditedRecord()">Save Changes</button>
@@ -798,18 +957,17 @@
 
         const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyzkeiUzpMoBdxXcuQlkOY2x_MFz2F44YSdYdC86NKpMr6EG2jKJpFYrpcoW8URYspDIQ/exec";
 
-        let currentMode = 'route';
-        let db = JSON.parse(localStorage.getItem('mbrt_v33_db')) || { route: [], center: [] };
-        let activeQueue = JSON.parse(localStorage.getItem('mbrt_v33_queue')) || [];
-        let tokenStates = JSON.parse(localStorage.getItem('mbrt_v33_token_states')) || {}; 
-        let purgedIds = JSON.parse(localStorage.getItem('mbrt_v33_purged')) || [];
+        let currentMode = 'route'; 
+        let db = JSON.parse(localStorage.getItem('mbrt_v45_db')) || { route: [], center: [], spoilage: [] };
+        let activeQueue = JSON.parse(localStorage.getItem('mbrt_v45_queue')) || [];
+        let tokenStates = JSON.parse(localStorage.getItem('mbrt_v45_token_states')) || {}; 
+        let purgedIds = JSON.parse(localStorage.getItem('mbrt_v45_purged')) || [];
 
-        // Calendar Navigation State
         let calendarCurrentDate = new Date();
         let isCalendarVisible = false;
         let selectedCalendarDateStr = '';
 
-        window.onload = async function() {
+        window.onload = function() {
             checkAndUpdateCurrentDate();
             populateRouteDropdowns();
             populateYearDropdown();
@@ -817,11 +975,14 @@
             const now = new Date();
             selectedCalendarDateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-            await pullFromGoogleSheet(false);
+            document.getElementById('statementDate').value = selectedCalendarDateStr;
+            document.getElementById('statementFromDate').value = selectedCalendarDateStr;
+            document.getElementById('statementToDate').value = selectedCalendarDateStr;
 
-            renderQueue();
-            renderReports();
-            renderCalendar();
+            onSpoilageTypeChanged();
+            
+            switchMode('route');
+            pullFromGoogleSheet(false);
         }
 
         function checkAndUpdateCurrentDate() {
@@ -852,6 +1013,54 @@
                 calView.classList.add('hidden');
                 origView.classList.remove('hidden');
             }
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            if (isCalendarVisible) {
+                toggleCalendarView();
+            }
+
+            const tabs = ['route', 'center', 'spoilage', 'statement'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`navTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                if (t === mode) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            document.getElementById('sectionRoute').classList.add('hidden');
+            document.getElementById('sectionCenter').classList.add('hidden');
+            document.getElementById('sectionSpoilage').classList.add('hidden');
+            document.getElementById('sectionStatement').classList.add('hidden');
+            document.getElementById('statsGridRouteCenter').classList.add('hidden');
+            document.getElementById('statsGridSpoilage').classList.add('hidden');
+            document.getElementById('reportHeaderFlexContainer').classList.remove('hidden');
+            document.getElementById('topFilterCard').classList.remove('hidden');
+
+            if(mode === 'route') {
+                document.getElementById('sectionRoute').classList.remove('hidden');
+                document.getElementById('statsGridRouteCenter').classList.remove('hidden');
+                document.getElementById('reportListTitle').innerHTML = `Route-wise Report`;
+            } else if(mode === 'center') {
+                document.getElementById('sectionCenter').classList.remove('hidden');
+                document.getElementById('statsGridRouteCenter').classList.remove('hidden');
+                document.getElementById('reportListTitle').innerHTML = `Center-wise Report`;
+            } else if(mode === 'spoilage') {
+                document.getElementById('sectionSpoilage').classList.remove('hidden');
+                document.getElementById('statsGridSpoilage').classList.remove('hidden');
+                document.getElementById('reportListTitle').innerHTML = `Spoilage Entry Report`;
+                updateSpoilageRemarkPreview();
+            } else if(mode === 'statement') {
+                document.getElementById('sectionStatement').classList.remove('hidden');
+                document.getElementById('statsGridSpoilage').classList.remove('hidden');
+                document.getElementById('reportHeaderFlexContainer').classList.add('hidden');
+                document.getElementById('topFilterCard').classList.add('hidden');
+            }
+            renderQueue();
+            renderReports();
         }
 
         function populateYearDropdown() {
@@ -916,13 +1125,16 @@
                 const dStr = String(d).padStart(2, '0');
                 const fullDateStr = `${year}-${mStr}-${dStr}`;
 
-                const hasRouteData = db.route.some(r => r.date === fullDateStr);
-                const hasCenterData = db.center.some(c => c.date === fullDateStr);
+                const hasRoute = db.route.some(r => r.date === fullDateStr);
+                const hasCenter = db.center.some(c => c.date === fullDateStr);
+                const hasSpoilage = db.spoilage.some(s => s.date === fullDateStr);
 
                 let bgClass = '';
-                if (hasRouteData && hasCenterData) bgClass = 'both-bg';
-                else if (hasRouteData) bgClass = 'route-bg';
-                else if (hasCenterData) bgClass = 'center-bg';
+                if (hasRoute && hasCenter) bgClass = 'both-bg';
+                else if (hasRoute) bgClass = 'route-bg';
+                else if (hasCenter) bgClass = 'center-bg';
+
+                let dotHtml = hasSpoilage ? `<div class="cal-dot-spoiler" title="Spoilage"></div>` : '';
 
                 const isSelected = selectedCalendarDateStr === fullDateStr;
                 const isToday = fullDateStr === todayStr;
@@ -930,6 +1142,7 @@
                 gridHtml += `
                     <div class="cal-day-cell ${bgClass} ${isSelected ? 'selected' : ''} ${isToday ? 'today-highlight' : ''}" onclick="selectDateFromCalendar('${fullDateStr}')">
                         <span>${d}</span>
+                        ${dotHtml}
                     </div>
                 `;
             }
@@ -948,45 +1161,48 @@
             
             const container = document.getElementById('calShiftCardsContainer');
             const shifts = [
-                { code: 'M', label: 'Morning Shift (M)' },
-                { code: 'E', label: 'Evening Shift (E)' }
+                { code: 'M', label: 'Morning', icon: 'fa-sun', isEvening: false },
+                { code: 'E', label: 'Evening', icon: 'fa-moon', isEvening: true }
             ];
 
             container.innerHTML = shifts.map(shiftObj => {
-                const routeCount = db.route.filter(r => r.date === selectedCalendarDateStr && r.shift === shiftObj.code).length;
-                const centerCount = db.center.filter(c => c.date === selectedCalendarDateStr && c.shift === shiftObj.code).length;
-                const totalCount = routeCount + centerCount;
+                const rCount = db.route.filter(r => r.date === selectedCalendarDateStr && r.shift === shiftObj.code).length;
+                const cCount = db.center.filter(c => c.date === selectedCalendarDateStr && c.shift === shiftObj.code).length;
+                const sCount = db.spoilage.filter(s => s.date === selectedCalendarDateStr && s.shift === shiftObj.code).length;
 
                 return `
-                    <div class="cal-shift-card" onclick="jumpToDateAndShift('${selectedCalendarDateStr}', '${shiftObj.code}')">
-                        <div class="cal-shift-info">
-                            <h4>${shiftObj.label}</h4>
-                            <p>${routeCount} Route-wise, ${centerCount} Center-wise records</p>
+                    <div class="shift-card-new" onclick="jumpToTabAndShift('${selectedCalendarDateStr}', '${shiftObj.code}', 'route')">
+                        <div class="shift-left-block ${shiftObj.isEvening ? 'evening' : ''}">
+                            <i class="fa-solid ${shiftObj.icon} shift-icon"></i>
+                            <div class="shift-title">${shiftObj.label}</div>
                         </div>
-                        <div class="cal-shift-badge">
-                            <span>View (${totalCount})</span>
-                            <i class="fa-solid fa-arrow-right"></i>
+                        <div class="shift-metrics-grid" onclick="event.stopPropagation();">
+                            <div class="shift-metric-box metric-route" onclick="jumpToTabAndShift('${selectedCalendarDateStr}', '${shiftObj.code}', 'route')" title="Route Tests">
+                                <span class="m-val">${rCount}</span>
+                                <span class="m-lbl">Route</span>
+                            </div>
+                            <div class="shift-metric-box metric-center" onclick="jumpToTabAndShift('${selectedCalendarDateStr}', '${shiftObj.code}', 'center')" title="Center Tests">
+                                <span class="m-val">${cCount}</span>
+                                <span class="m-lbl">Center</span>
+                            </div>
+                            <div class="shift-metric-box metric-spoil" onclick="jumpToTabAndShift('${selectedCalendarDateStr}', '${shiftObj.code}', 'spoilage')" title="Spoilage Entries">
+                                <span class="m-val">${sCount}</span>
+                                <span class="m-lbl">Spoil</span>
+                            </div>
+                        </div>
+                        <div class="shift-arrow-btn" onclick="jumpToTabAndShift('${selectedCalendarDateStr}', '${shiftObj.code}', 'route')">
+                            <i class="fa-solid fa-chevron-right"></i>
                         </div>
                     </div>
                 `;
             }).join('');
         }
 
-        function jumpToDateAndShift(dateStr, shiftCode) {
+        function jumpToTabAndShift(dateStr, shiftCode, tabType) {
             document.getElementById('reportDate').value = dateStr;
             document.getElementById('reportShift').value = shiftCode === 'M' ? 'Morning (M)' : 'Evening (E)';
-
-            const hasRoute = db.route.some(r => r.date === dateStr && r.shift === shiftCode);
-            const hasCenter = db.center.some(c => c.date === dateStr && c.shift === shiftCode);
-
-            if (!hasRoute && hasCenter) {
-                switchMode('center');
-            } else {
-                switchMode('route');
-            }
-
-            toggleCalendarView();
-            renderReports();
+            if (isCalendarVisible) toggleCalendarView();
+            switchMode(tabType);
         }
 
         function populateRouteDropdowns() {
@@ -1001,28 +1217,140 @@
             renderQueue();
             renderReports();
             renderCalendar();
+            if (currentMode === 'spoilage') updateSpoilageRemarkPreview();
         }
 
         function onRouteDropdownChanged() {
             renderQueue();
         }
 
-        function switchMode(mode) {
-            currentMode = mode;
-            document.getElementById('tabRoute').classList.toggle('active', mode === 'route');
-            document.getElementById('tabCenter').classList.toggle('active', mode === 'center');
-
-            if(mode === 'route') {
-                document.getElementById('sectionRoute').classList.remove('hidden');
-                document.getElementById('sectionCenter').classList.add('hidden');
-                document.getElementById('reportListTitle').innerHTML = `Route-wise Report`;
+        function toggleStatementDateInputs() {
+            const mode = document.getElementById('statementFilterType').value;
+            const dailyWrap = document.getElementById('statementDailyWrap');
+            const rangeWrap = document.getElementById('statementRangeWrap');
+            if (mode === 'daily') {
+                dailyWrap.classList.remove('hidden');
+                rangeWrap.classList.add('hidden');
             } else {
-                document.getElementById('sectionCenter').classList.remove('hidden');
-                document.getElementById('sectionRoute').classList.add('hidden');
-                document.getElementById('reportListTitle').innerHTML = `Center-wise Report`;
+                dailyWrap.classList.add('hidden');
+                rangeWrap.classList.remove('hidden');
             }
-            renderQueue();
             renderReports();
+        }
+
+        function onStatementFilterChanged() {
+            renderReports();
+        }
+
+        function getFilteredStatementData() {
+            const mode = document.getElementById('statementFilterType').value;
+            const centerSearch = document.getElementById('statementCenterSearch').value.trim().toUpperCase();
+            let list = db.spoilage;
+
+            if (centerSearch) {
+                list = list.filter(i => String(i.centerCode || '').trim().toUpperCase() === centerSearch);
+            }
+
+            if (mode === 'daily') {
+                const d = document.getElementById('statementDate').value;
+                const s = document.getElementById('statementShift').value;
+                if (s === 'Both') return list.filter(i => i.date === d);
+                return list.filter(i => i.date === d && i.shift === s);
+            } else {
+                const f = document.getElementById('statementFromDate').value;
+                const t = document.getElementById('statementToDate').value;
+                return list.filter(i => i.date >= f && i.date <= t);
+            }
+        }
+
+        function onSpoilageTypeChanged() {
+            const val = document.getElementById('spoilageTypeSelect').value;
+            const customCont = document.getElementById('spoilageManualContainer');
+            if (val === 'Manual Type') {
+                customCont.classList.remove('hidden');
+            } else {
+                customCont.classList.add('hidden');
+            }
+            updateSpoilageRemarkPreview();
+        }
+
+        document.getElementById('spoilageCenterCode').addEventListener('input', updateSpoilageRemarkPreview);
+
+        function updateSpoilageRemarkPreview() {
+            const centerCode = document.getElementById('spoilageCenterCode').value.trim();
+            const remarkInput = document.getElementById('spoilageRemark');
+            if (!centerCode) {
+                remarkInput.value = "";
+                return;
+            }
+
+            const currentDateStr = document.getElementById('reportDate').value || new Date().toISOString().split('T')[0];
+            const endDate = new Date(currentDateStr);
+            endDate.setHours(23, 59, 59, 999);
+
+            const startDate = new Date(currentDateStr);
+            startDate.setDate(startDate.getDate() - 30);
+            startDate.setHours(0, 0, 0, 0);
+
+            const counts = {};
+            db.spoilage.forEach(s => {
+                if (String(s.centerCode).trim() === String(centerCode).trim()) {
+                    if (s.date) {
+                        const sDate = new Date(s.date);
+                        if (!isNaN(sDate.getTime()) && sDate >= startDate && sDate <= endDate) {
+                            const t = s.spoilageType || 'Alcohol 65%';
+                            counts[t] = (counts[t] || 0) + 1;
+                        }
+                    }
+                }
+            });
+
+            const parts = Object.entries(counts).map(([type, count]) => `${type} ${count}`);
+            remarkInput.value = parts.length > 0 ? parts.join(', ') : "Nill";
+        }
+
+        function saveSpoilageEntry() {
+            const centerCode = document.getElementById('spoilageCenterCode').value.trim();
+            if(!centerCode) { alert('Please enter Center Code'); return; }
+
+            let typeVal = document.getElementById('spoilageTypeSelect').value;
+            if (typeVal === 'Manual Type') {
+                typeVal = document.getElementById('spoilageCustomName').value.trim();
+                if(!typeVal) { alert('Please enter custom spoilage type name'); return; }
+            }
+
+            const qtyVal = document.getElementById('spoilageQty').value.trim();
+            const finalQty = qtyVal !== '' ? parseFloat(qtyVal) : 0;
+            const remark = document.getElementById('spoilageRemark').value || '-';
+
+            const date = document.getElementById('reportDate').value;
+            const shiftVal = document.getElementById('reportShift').value;
+            const shift = shiftVal.includes('Morning') || shiftVal === 'M' ? 'M' : 'E';
+
+            const recordId = `SPOIL_${Date.now()}`;
+            const newRecord = {
+                id: recordId,
+                date,
+                shift,
+                centerCode,
+                name: `Center Code: ${centerCode}`,
+                spoilageType: typeVal,
+                qty: finalQty,
+                remark,
+                updatedAt: Date.now()
+            };
+
+            db.spoilage.unshift(newRecord);
+            localStorage.setItem('mbrt_v45_db', JSON.stringify(db));
+
+            document.getElementById('spoilageCenterCode').value = '';
+            document.getElementById('spoilageQty').value = '';
+            document.getElementById('spoilageCustomName').value = '';
+            document.getElementById('spoilageRemark').value = '';
+
+            renderReports();
+            renderCalendar();
+            syncWithGoogleSheet(true);
         }
 
         function startTimer(type) {
@@ -1038,13 +1366,13 @@
             } else {
                 let centerCode = document.getElementById('inputCenterCode').value.trim();
                 if(!centerCode) { alert('Please enter Center Code / Name'); return; }
-                targetName = `${selectedRoute} - ${centerCode}`;
+                targetName = `${selectedRoute} - Ctr ${centerCode}`;
             }
 
             let tokenKey = type === 'route' ? `${date}_${shift}_route_global` : `${date}_${shift}_center_${selectedRoute}`;
             if (!tokenStates[tokenKey]) tokenStates[tokenKey] = 0;
             tokenStates[tokenKey]++;
-            localStorage.setItem('mbrt_v33_token_states', JSON.stringify(tokenStates));
+            localStorage.setItem('mbrt_v45_token_states', JSON.stringify(tokenStates));
 
             const now = new Date();
             const newItem = {
@@ -1060,7 +1388,7 @@
             };
 
             activeQueue.push(newItem);
-            localStorage.setItem('mbrt_v33_queue', JSON.stringify(activeQueue));
+            localStorage.setItem('mbrt_v45_queue', JSON.stringify(activeQueue));
             if(type === 'center') document.getElementById('inputCenterCode').value = '';
             renderQueue();
         }
@@ -1068,6 +1396,10 @@
         function renderQueue() {
             const container = document.getElementById('activeQueueContainer');
             const list = document.getElementById('activeQueueList');
+            if(currentMode === 'spoilage' || currentMode === 'statement') {
+                container.classList.add('hidden');
+                return;
+            }
             const modeQueue = activeQueue.filter(i => i.mode === currentMode);
             
             if(modeQueue.length === 0) {
@@ -1107,7 +1439,7 @@
 
             const countsByRoute = {};
             modeQueue.forEach(item => {
-                const rName = item.routeKey || item.name.split(' - ')[0];
+                const rName = item.routeKey || item.name.split(' - Ctr ')[0];
                 countsByRoute[rName] = (countsByRoute[rName] || 0) + 1;
             });
 
@@ -1135,7 +1467,7 @@
             if(item.mode === 'center') {
                 centerCodeContainer.classList.remove('hidden');
                 nameLabel.textContent = "Update Parent Route";
-                const parts = item.name.split(' - ');
+                const parts = item.name.split(' - Ctr ');
                 if(parts.length === 2) {
                     document.getElementById('manageCorrectName').value = parts[0];
                     document.getElementById('manageCorrectCenterCode').value = parts[1];
@@ -1162,14 +1494,14 @@
             if(item.mode === 'center') {
                 const centerCode = document.getElementById('manageCorrectCenterCode').value.trim();
                 if(!centerCode) { alert('Please enter a valid Center Code.'); return; }
-                item.name = `${selectedRoute} - ${centerCode}`;
+                item.name = `${selectedRoute} - Ctr ${centerCode}`;
                 item.routeKey = selectedRoute;
             } else {
                 item.name = selectedRoute;
                 item.routeKey = selectedRoute;
             }
 
-            localStorage.setItem('mbrt_v33_queue', JSON.stringify(activeQueue));
+            localStorage.setItem('mbrt_v45_queue', JSON.stringify(activeQueue));
             renderQueue();
             closeManageQueueModal();
         }
@@ -1178,7 +1510,7 @@
             const id = Number(document.getElementById('manageQueueId').value);
             if(confirm('Are you sure you want to cancel and remove this test?')) {
                 activeQueue = activeQueue.filter(q => q.id !== id);
-                localStorage.setItem('mbrt_v33_queue', JSON.stringify(activeQueue));
+                localStorage.setItem('mbrt_v45_queue', JSON.stringify(activeQueue));
                 renderQueue();
             }
             closeManageQueueModal();
@@ -1225,35 +1557,35 @@
         }
 
         async function fetchPreviousMinuteFromHistory(mode, routeName, centerCode, currentDateStr) {
-            const currDateObj = new Date(currentDateStr);
-            currDateObj.setDate(currDateObj.getDate() - 1);
-            const prevDateStr = currDateObj.toISOString().split('T')[0];
+            let validPrevRecords = db[mode].filter(e => {
+                const isMatch = (e.routeName === routeName || e.name === routeName) && (mode === 'route' || e.centerCode === centerCode);
+                return isMatch && new Date(e.date) < new Date(currentDateStr);
+            });
 
-            let matchingPrev = db[mode].find(e => e.date === prevDateStr && (e.routeName === routeName || e.name === routeName) && (mode === 'route' || e.centerCode === centerCode));
-            if (matchingPrev) return matchingPrev.rawMinutes;
-
-            let anyPrev = db[mode].filter(e => (e.routeName === routeName || e.name === routeName) && (mode === 'route' || e.centerCode === centerCode));
-            if (anyPrev.length > 0) {
-                anyPrev.sort((a,b) => new Date(b.date) - new Date(a.date));
-                return anyPrev[0].rawMinutes;
+            if (validPrevRecords.length > 0) {
+                validPrevRecords.sort((a,b) => new Date(b.date) - new Date(a.date));
+                return validPrevRecords[0].rawMinutes;
             }
             return 0;
         }
 
-        async function processAndSaveRecord(item, totalMins, qty, remark, timeRangeStr, queueIndex = null) {
+        async function processAndSaveRecord(item, totalMins, qty, remark, timeRangeStr, queueIndex = null, overridePrevMins = null) {
             let currentHrStr = totalMins >= 60 ? `${Math.floor(totalMins/60)} hr ${totalMins%60} min` : `${totalMins} min`;
 
             let routeName = item.routeKey || item.name;
             let centerCode = "";
             if(item.mode === 'center') {
-                const parts = item.name.split(' - ');
+                const parts = item.name.split(' - Ctr ');
                 if(parts.length === 2) {
                     routeName = parts[0];
                     centerCode = parts[1];
                 }
             }
 
-            const prevMins = await fetchPreviousMinuteFromHistory(item.mode, routeName, centerCode, item.date);
+            const prevMins = overridePrevMins !== null && overridePrevMins !== undefined && overridePrevMins !== "" 
+                ? parseInt(overridePrevMins) 
+                : await fetchPreviousMinuteFromHistory(item.mode, routeName, centerCode, item.date);
+
             let prevHrStr = prevMins > 0 ? (prevMins >= 60 ? `${Math.floor(prevMins/60)} hr ${prevMins%60} min` : `${prevMins} min`) : "-";
             
             let improveStr = "+0 min";
@@ -1263,7 +1595,7 @@
             }
 
             const uniqueIdPrefix = item.mode === 'route' ? 'MBRT_' : 'MBRTC_';
-            const recordId = `${uniqueIdPrefix}${Date.now()}`;
+            const recordId = item.id && String(item.id).startsWith('MBRT') ? item.id : `${uniqueIdPrefix}${Date.now()}`;
 
             const finalizedRecord = {
                 id: recordId,
@@ -1284,13 +1616,13 @@
                 updatedAt: Date.now()
             };
 
-            db[item.mode] = db[item.mode].filter(e => e.name !== item.name || e.date !== item.date || e.shift !== finalizedRecord.shift);
+            db[item.mode] = db[item.mode].filter(e => e.id !== recordId && (e.name !== item.name || e.date !== item.date || e.shift !== finalizedRecord.shift));
             db[item.mode].unshift(finalizedRecord);
-            localStorage.setItem('mbrt_v33_db', JSON.stringify(db));
+            localStorage.setItem('mbrt_v45_db', JSON.stringify(db));
 
             if(queueIndex !== null && queueIndex >= 0) {
                 activeQueue = activeQueue.filter(q => q.id !== item.id);
-                localStorage.setItem('mbrt_v33_queue', JSON.stringify(activeQueue));
+                localStorage.setItem('mbrt_v45_queue', JSON.stringify(activeQueue));
                 renderQueue();
             }
 
@@ -1299,14 +1631,131 @@
             syncWithGoogleSheet(true);
         }
 
+        function sortRecordsByDateAndShift(list) {
+            return list.sort((a, b) => {
+                const dateCmp = new Date(a.date) - new Date(b.date);
+                if (dateCmp !== 0) return dateCmp;
+                // Morning (M) comes before Evening (E)
+                const shiftOrder = { 'M': 1, 'E': 2 };
+                const sA = shiftOrder[a.shift] || 3;
+                const sB = shiftOrder[b.shift] || 3;
+                return sA - sB;
+            });
+        }
+
         function renderReports() {
             const listEl = document.getElementById('reportCardsList');
-            const data = db[currentMode];
-
             const filterDate = document.getElementById('reportDate').value;
             const filterShiftVal = document.getElementById('reportShift').value;
             const filterShift = filterShiftVal.includes('Morning') || filterShiftVal === 'M' ? 'M' : 'E';
 
+            if (currentMode === 'statement') {
+                let filtered = getFilteredStatementData();
+                sortRecordsByDateAndShift(filtered);
+
+                document.getElementById('recordCountBadge').textContent = `${filtered.length} Records`;
+                
+                let totalSpoilageQty = 0;
+                filtered.forEach(i => totalSpoilageQty += parseFloat(i.qty) || 0);
+                document.getElementById('statTotalSpoilageQty').textContent = totalSpoilageQty.toFixed(2);
+                document.getElementById('statsGridSpoilage').classList.remove('hidden');
+
+                if(filtered.length === 0) {
+                    listEl.innerHTML = `<div style="background: var(--card-bg); padding: 1.5rem; border-radius: 1.3rem; text-align: center; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; border: 1px solid var(--border-subtle);">No Spoilage statement records found for this filter range.</div>`;
+                    return;
+                }
+
+                listEl.innerHTML = filtered.map((item, index) => {
+                    const continuousSNo = index + 1;
+                    return `
+                        <article class="mbrt-card spoilage-card">
+                            <div class="mbrt-card-top">
+                                <div class="card-title-group">
+                                    <span class="token-index">#${continuousSNo}</span>
+                                    <h3>Center Code: ${item.centerCode}</h3>
+                                </div>
+                                <div style="font-size: 0.68rem; font-weight: 800; color: var(--text-muted);">
+                                    ${formatToDotDate(item.date)} | Shift: ${item.shift}
+                                </div>
+                            </div>
+
+                            <div class="metrics-grid" style="grid-template-columns: 1fr 1fr;">
+                                <div class="metric-box" style="background: #fbebee; border-color: #f7dcdf;">
+                                    <span>Type of Spoilage</span>
+                                    <strong style="color: #bc4749;">${item.spoilageType}</strong>
+                                </div>
+                                <div class="metric-box highlight-qty">
+                                    <span>Quantity</span>
+                                    <strong>${item.qty} L</strong>
+                                </div>
+                            </div>
+
+                            <div class="card-remark">
+                                <span>Remark:</span>
+                                <strong style="color: #1b2622;">${item.remark}</strong>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+                return;
+            }
+
+            if (currentMode === 'spoilage') {
+                let filtered = db.spoilage.filter(item => item.date === filterDate && item.shift === filterShift);
+                filtered.sort((a, b) => String(a.centerCode).localeCompare(String(b.centerCode), undefined, {numeric: true}));
+
+                document.getElementById('recordCountBadge').textContent = `${filtered.length} Records`;
+                
+                let totalSpoilageQty = 0;
+                filtered.forEach(i => totalSpoilageQty += parseFloat(i.qty) || 0);
+                document.getElementById('statTotalSpoilageQty').textContent = totalSpoilageQty.toFixed(2);
+
+                if(filtered.length === 0) {
+                    listEl.innerHTML = `<div style="background: var(--card-bg); padding: 1.5rem; border-radius: 1.3rem; text-align: center; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; border: 1px solid var(--border-subtle);">No Spoilage entries recorded for this shift.</div>`;
+                    return;
+                }
+
+                listEl.innerHTML = filtered.map((item, index) => {
+                    const continuousSNo = index + 1;
+                    return `
+                        <article class="mbrt-card spoilage-card">
+                            <div class="mbrt-card-top">
+                                <div class="card-title-group">
+                                    <span class="token-index">#${continuousSNo}</span>
+                                    <h3>Center Code: ${item.centerCode}</h3>
+                                </div>
+                                <div class="card-crud-btns">
+                                    <button class="mini-crud-btn mini-edit" onclick="openEditModal('spoilage', '${item.id}')">
+                                        <svg viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="m14 8 2 2"/></svg>Edit
+                                    </button>
+                                    <button class="mini-crud-btn mini-del" onclick="deleteRecord('spoilage', '${item.id}')">
+                                        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Del
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="metrics-grid" style="grid-template-columns: 1fr 1fr;">
+                                <div class="metric-box" style="background: #fbebee; border-color: #f7dcdf;">
+                                    <span>Type of Spoilage</span>
+                                    <strong style="color: #bc4749;">${item.spoilageType}</strong>
+                                </div>
+                                <div class="metric-box highlight-qty">
+                                    <span>Quantity</span>
+                                    <strong>${item.qty}</strong>
+                                </div>
+                            </div>
+
+                            <div class="card-remark">
+                                <span>Remark:</span>
+                                <strong style="color: #1b2622;">${item.remark}</strong>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+                return;
+            }
+
+            const data = db[currentMode];
             let filtered = data.filter(item => item.date === filterDate && item.shift === filterShift);
             
             if (currentMode === 'center') {
@@ -1389,20 +1838,13 @@
             }).join('');
         }
 
-        // Settings / Cloud Modal Handlers
         function openSettingsModal() { document.getElementById('settingsModal').classList.add('open'); }
         function closeSettingsModal() { document.getElementById('settingsModal').classList.remove('open'); }
 
-        // Download Modal Handlers
         function openDownloadModal() { document.getElementById('downloadModal').classList.add('open'); }
         function closeDownloadModal() { document.getElementById('downloadModal').classList.remove('open'); }
 
-        function exportDetailedListFromModal() {
-            closeDownloadModal();
-            exportToExcelXlsx();
-        }
-
-        function exportSummaryExcelFromModal() {
+        function exportExcelFromModal() {
             closeDownloadModal();
             exportToExcelXlsx();
         }
@@ -1412,15 +1854,10 @@
             openImagePreviewModal();
         }
 
-        function exportSummaryPdfFromModal() {
-            closeDownloadModal();
-            window.print();
-        }
-
         function clearLocalStorageData() {
             if (confirm("Are you sure you want to clear all local application data?")) {
                 localStorage.clear();
-                db = { route: [], center: [] };
+                db = { route: [], center: [], spoilage: [] };
                 activeQueue = [];
                 tokenStates = {};
                 purgedIds = [];
@@ -1432,13 +1869,275 @@
             }
         }
 
+        function cleanDatabaseDate(rawDate) {
+            if (!rawDate) return new Date().toISOString().split('T')[0];
+            if (typeof rawDate === 'number') {
+                const excelEpoch = new Date(1899, 11, 30);
+                const jsDate = new Date(excelEpoch.getTime() + rawDate * 86400000);
+                return jsDate.toISOString().split('T')[0];
+            }
+            let dateStr = String(rawDate).trim();
+            if (dateStr.includes('.') || dateStr.includes('/')) {
+                const parts = dateStr.split(/[./]/);
+                if (parts.length === 3) {
+                    let day = parts[0].padStart(2, '0');
+                    let month = parts[1].padStart(2, '0');
+                    let year = parts[2];
+                    if (year.length === 2) year = '20' + year;
+                    return `${year}-${month}-${day}`;
+                }
+            }
+            const parsed = new Date(dateStr);
+            if (!isNaN(parsed.getTime())) return parsed.toISOString().split('T')[0];
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function formatToDotDate(isoDate) {
+            if (!isoDate) return "";
+            const p = String(isoDate).split("T")[0].split("-");
+            return p.length === 3 ? `${p[2]}.${p[1]}.${p[0].slice(-2)}` : isoDate;
+        }
+
+        function exportExcelDatabase() {
+            const wb = XLSX.utils.book_new();
+
+            const routeRows = db.route.map(r => ({
+                ID: r.id || `MBRT_${Date.now()}_${Math.floor(Math.random()*1000)}`,
+                Date: r.date, Shift: r.shift, RouteName: r.routeName || r.name,
+                CurrentMinutes: r.rawMinutes || 0, PrevMinutes: r.rawPrevMinutes || 0,
+                Quantity_L: r.qty || '0', Remark: r.remark || '-', TimeRange: r.timeRange || '-'
+            }));
+
+            const centerRows = db.center.map(c => ({
+                ID: c.id || `MBRTC_${Date.now()}_${Math.floor(Math.random()*1000)}`,
+                Date: c.date, Shift: c.shift, RouteName: c.routeName || c.name.split(' - Ctr ')[0],
+                CenterCode: c.centerCode || c.name.split(' - Ctr ')[1] || '',
+                CurrentMinutes: c.rawMinutes || 0, PrevMinutes: c.rawPrevMinutes || 0,
+                Quantity_L: c.qty || '0', Remark: c.remark || '-', TimeRange: c.timeRange || '-'
+            }));
+
+            const spoilageRows = db.spoilage.map(s => ({
+                ID: s.id || `SPOIL_${Date.now()}_${Math.floor(Math.random()*1000)}`,
+                Date: s.date, Shift: s.shift, CenterCode: s.centerCode,
+                SpoilageType: s.spoilageType, Quantity_L: s.qty || 0, Remark: s.remark || '-'
+            }));
+
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(routeRows), "RouteData");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(centerRows), "CenterData");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(spoilageRows), "SpoilageData");
+
+            XLSX.writeFile(wb, `MBRT_Spoilage_Database_Backup_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        function importExcelDatabase(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+
+                    let impRoute = 0, impCenter = 0, impSpoilage = 0;
+
+                    if (workbook.Sheets["RouteData"]) {
+                        const raw = XLSX.utils.sheet_to_json(workbook.Sheets["RouteData"]);
+                        for (let idx = 0; idx < raw.length; idx++) {
+                            const r = raw[idx];
+                            const cleanDate = cleanDatabaseDate(r.Date);
+                            const totalMins = parseInt(r.CurrentMinutes) || 0;
+                            const routeName = r.RouteName || 'Unknown';
+                            const shift = r.Shift || 'M';
+                            const recordId = r.ID ? String(r.ID) : `MBRT_${Date.now()}_${idx}`;
+
+                            let prevMins = parseInt(r.PrevMinutes);
+                            if (isNaN(prevMins) || prevMins === 0) {
+                                prevMins = await fetchPreviousMinuteFromHistory('route', routeName, '', cleanDate);
+                            }
+
+                            const diff = totalMins - prevMins;
+                            let improveStr = prevMins > 0 ? ((diff >= 0 ? "▲ +" : "▼ ") + `${Math.abs(diff)} min`) : "+0 min";
+
+                            const newRecord = {
+                                id: recordId, tokenNo: idx + 1, mode: 'route', date: cleanDate, shift, name: routeName, routeName, centerCode: '',
+                                currentHrStr: totalMins >= 60 ? `${Math.floor(totalMins/60)} hr ${totalMins%60} min` : `${totalMins} min`,
+                                rawMinutes: totalMins, prevHrStr: prevMins > 0 ? (prevMins >= 60 ? `${Math.floor(prevMins/60)} hr ${prevMins%60} min` : `${prevMins} min`) : "-",
+                                rawPrevMinutes: prevMins, improveStr, qty: String(r.Quantity_L || '0'), remark: r.Remark || '-', timeRange: r.TimeRange || '-', updatedAt: Date.now()
+                            };
+
+                            const exIdx = db.route.findIndex(item => item.id === recordId || (item.date === cleanDate && item.shift === shift && item.routeName === routeName));
+                            if (exIdx >= 0) db.route[exIdx] = newRecord; else db.route.unshift(newRecord);
+                            impRoute++;
+                        }
+                    }
+
+                    if (workbook.Sheets["CenterData"]) {
+                        const raw = XLSX.utils.sheet_to_json(workbook.Sheets["CenterData"]);
+                        for (let idx = 0; idx < raw.length; idx++) {
+                            const c = raw[idx];
+                            const cleanDate = cleanDatabaseDate(c.Date);
+                            const totalMins = parseInt(c.CurrentMinutes) || 0;
+                            const routeName = c.RouteName || 'Unknown';
+                            const centerCode = c.CenterCode ? String(c.CenterCode) : '1';
+                            const shift = c.Shift || 'M';
+                            const recordId = c.ID ? String(c.ID) : `MBRTC_${Date.now()}_${idx}`;
+
+                            let prevMins = parseInt(c.PrevMinutes);
+                            if (isNaN(prevMins) || prevMins === 0) {
+                                prevMins = await fetchPreviousMinuteFromHistory('center', routeName, centerCode, cleanDate);
+                            }
+
+                            const diff = totalMins - prevMins;
+                            let improveStr = prevMins > 0 ? ((diff >= 0 ? "▲ +" : "▼ ") + `${Math.abs(diff)} min`) : "+0 min";
+
+                            const newRecord = {
+                                id: recordId, tokenNo: idx + 1, mode: 'center', date: cleanDate, shift, name: `${routeName} - Ctr ${centerCode}`, routeName, centerCode,
+                                currentHrStr: totalMins >= 60 ? `${Math.floor(totalMins/60)} hr ${totalMins%60} min` : `${totalMins} min`,
+                                rawMinutes: totalMins, prevHrStr: prevMins > 0 ? (prevMins >= 60 ? `${Math.floor(prevMins/60)} hr ${prevMins%60} min` : `${prevMins} min`) : "-",
+                                rawPrevMinutes: prevMins, improveStr, qty: String(c.Quantity_L || '0'), remark: c.Remark || '-', timeRange: c.TimeRange || '-', updatedAt: Date.now()
+                            };
+
+                            const exIdx = db.center.findIndex(item => item.id === recordId || (item.date === cleanDate && item.shift === shift && item.name === `${routeName} - Ctr ${centerCode}`));
+                            if (exIdx >= 0) db.center[exIdx] = newRecord; else db.center.unshift(newRecord);
+                            impCenter++;
+                        }
+                    }
+
+                    if (workbook.Sheets["SpoilageData"]) {
+                        const raw = XLSX.utils.sheet_to_json(workbook.Sheets["SpoilageData"]);
+                        raw.forEach((s, idx) => {
+                            const cleanDate = cleanDatabaseDate(s.Date);
+                            const recordId = s.ID ? String(s.ID) : `SPOIL_${Date.now()}_${idx}`;
+                            const newRecord = {
+                                id: recordId, date: cleanDate, shift: s.Shift || 'M', centerCode: String(s.CenterCode || ''),
+                                name: `Center Code: ${s.CenterCode || ''}`, spoilageType: s.SpoilageType || s.type || 'Alcohol 65%',
+                                qty: parseFloat(s.Quantity_L) || 0, remark: s.Remark || '-', updatedAt: Date.now()
+                            };
+                            const exIdx = db.spoilage.findIndex(item => item.id === recordId);
+                            if (exIdx >= 0) db.spoilage[exIdx] = newRecord; else db.spoilage.unshift(newRecord);
+                            impSpoilage++;
+                        });
+                    }
+
+                    localStorage.setItem('mbrt_v45_db', JSON.stringify(db));
+                    renderReports();
+                    renderCalendar();
+                    await syncWithGoogleSheet(false);
+
+                    alert(`Imported ${impRoute} routes, ${impCenter} centers, and ${impSpoilage} spoilage entries successfully!`);
+                    closeSettingsModal();
+                } catch (err) {
+                    console.error("Excel Import Error:", err);
+                    alert("Failed to parse Excel file.");
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
         function openImagePreviewModal() {
             const filterDate = document.getElementById('reportDate').value;
             const filterShiftVal = document.getElementById('reportShift').value;
             const filterShift = filterShiftVal.includes('Morning') || filterShiftVal === 'M' ? 'M' : 'E';
 
+            if (currentMode === 'statement') {
+                let filtered = getFilteredStatementData();
+                sortRecordsByDateAndShift(filtered);
+
+                if (filtered.length === 0) { alert("No statement records found."); return; }
+
+                const statementMode = document.getElementById('statementFilterType').value;
+                let subTitleText = "";
+                if (statementMode === 'daily') {
+                    const dVal = formatToDotDate(document.getElementById('statementDate').value);
+                    const sVal = document.getElementById('statementShift').value;
+                    subTitleText = sVal === 'Both' ? `Date: ${dVal} | Shift: Both (M & E)` : `Date: ${dVal} | Shift: ${sVal === 'M' ? 'Morning (M)' : 'Evening (E)'}`;
+                } else {
+                    const fVal = formatToDotDate(document.getElementById('statementFromDate').value);
+                    const tVal = formatToDotDate(document.getElementById('statementToDate').value);
+                    subTitleText = `Period: ${fVal} to ${tVal}`;
+                }
+
+                document.getElementById('imgModalHeaderTitle').textContent = "Spoilage Statement Report Export";
+                document.getElementById('imgExportTitle').textContent = "Kattuputhur MCC Spoilage Statement Report";
+                document.getElementById('imgExportSubtitle').textContent = subTitleText;
+
+                const theadTr = document.getElementById('imgExportTheadTr');
+                theadTr.innerHTML = `
+                    <th style="padding: 11px 14px; font-weight: 800; text-align: left;">Date</th>
+                    <th style="padding: 11px 14px; font-weight: 800; text-align: left;">Shift</th>
+                    <th style="padding: 11px 14px; font-weight: 800; text-align: left;">Center</th>
+                    <th style="padding: 11px 14px; font-weight: 800; text-align: left;">Type</th>
+                    <th style="padding: 11px 14px; font-weight: 800; text-align: center;">Qty (L)</th>
+                    <th style="padding: 11px 14px; font-weight: 800; text-align: left;">Remark</th>
+                `;
+
+                let totalSpl = 0;
+                const tbody = document.getElementById('imgExportTbody');
+                tbody.innerHTML = filtered.map(row => {
+                    totalSpl += parseFloat(row.qty) || 0;
+                    return `
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                            <td style="padding: 12px 14px; font-weight: 700; color: #1b2622; text-align: left;">${formatToDotDate(row.date)}</td>
+                            <td style="padding: 12px 14px; font-weight: 700; color: #1b2622; text-align: left;">${row.shift}</td>
+                            <td style="padding: 12px 14px; font-weight: 800; color: #1b2622; text-align: left;">${row.centerCode}</td>
+                            <td style="padding: 12px 14px; font-weight: 800; color: #bc4749; text-align: left;">${row.spoilageType}</td>
+                            <td style="padding: 12px 14px; font-weight: 700; color: #1b2622; text-align: center;">${row.qty} L</td>
+                            <td style="padding: 12px 14px; font-weight: 600; color: #334155; text-align: left;">${row.remark}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                document.getElementById('imgExportStatsInner').innerHTML = `<span style="font-size: 13px; font-weight: 900; color: #bc4749;">Total Spoilage Qty : ${totalSpl.toFixed(2)} Lit</span>`;
+                document.getElementById('captureTableContent').style.width = 'fit-content';
+                document.getElementById('imagePreviewModal').classList.add('open');
+                return;
+            }
+
+            if (currentMode === 'spoilage') {
+                let filtered = db.spoilage.filter(item => item.date === filterDate && item.shift === filterShift);
+                filtered.sort((a, b) => String(a.centerCode).localeCompare(String(b.centerCode), undefined, {numeric: true}));
+
+                if (filtered.length === 0) { alert("No spoilage records found in this shift."); return; }
+
+                document.getElementById('imgModalHeaderTitle').textContent = "Spoilage Report Export";
+                document.getElementById('imgExportTitle').textContent = "Kattuputhur MCC Spoilage Report";
+                let formattedDisplayDate = filterDate;
+                try {
+                    const parts = filterDate.split('-');
+                    if(parts.length === 3) formattedDisplayDate = `${parts[2]}.${parts[1]}.${parts[0].slice(-2)}`;
+                } catch(e) {}
+                document.getElementById('imgExportSubtitle').textContent = `Date: ${formattedDisplayDate} | Shift: ${filterShiftVal}`;
+
+                const theadTr = document.getElementById('imgExportTheadTr');
+                theadTr.innerHTML = `
+                    <th style="padding: 11px 14px; font-weight: 800; text-align: left;">Center</th>
+                    <th style="padding: 11px 14px; font-weight: 800; text-align: left;">Type</th>
+                    <th style="padding: 11px 14px; font-weight: 800; text-align: center;">Qty (L)</th>
+                    <th style="padding: 11px 14px; font-weight: 800; text-align: left;">30 Days Remark</th>
+                `;
+
+                let totalSpl = 0;
+                const tbody = document.getElementById('imgExportTbody');
+                tbody.innerHTML = filtered.map(row => {
+                    totalSpl += parseFloat(row.qty) || 0;
+                    return `
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                            <td style="padding: 12px 14px; font-weight: 800; color: #1b2622; text-align: left;">${row.centerCode}</td>
+                            <td style="padding: 12px 14px; font-weight: 800; color: #bc4749; text-align: left;">${row.spoilageType}</td>
+                            <td style="padding: 12px 14px; font-weight: 700; color: #1b2622; text-align: center;">${row.qty} L</td>
+                            <td style="padding: 12px 14px; font-weight: 600; color: #334155; text-align: left;">${row.remark}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+                document.getElementById('imgExportStatsInner').innerHTML = `<span style="font-size: 13px; font-weight: 900; color: #bc4749;">Total Spoilage Qty : ${totalSpl.toFixed(2)} Lit</span>`;
+                document.getElementById('captureTableContent').style.width = 'fit-content';
+                document.getElementById('imagePreviewModal').classList.add('open');
+                return;
+            }
+
             let filtered = db[currentMode].filter(item => item.date === filterDate && item.shift === filterShift);
-            
             if (currentMode === 'center') {
                 filtered.sort((a, b) => {
                     let rCmp = (a.routeName || '').localeCompare(b.routeName || '');
@@ -1449,27 +2148,16 @@
                 filtered.sort((a, b) => a.tokenNo - b.tokenNo);
             }
 
-            if (filtered.length === 0) {
-                alert("No records found in this shift to generate image export.");
-                return;
-            }
+            if (filtered.length === 0) { alert("No records found in this shift to generate image export."); return; }
 
+            document.getElementById('imgModalHeaderTitle').textContent = "Desktop-Matched Report Export";
             const titleEl = document.getElementById('imgExportTitle');
             const subtitleEl = document.getElementById('imgExportSubtitle');
-            const tableHeaderName = document.getElementById('imgTableHeaderName');
 
             if (currentMode === 'route') {
                 titleEl.textContent = "Kattuputhur MCC Route-wise MBRT Report";
-                tableHeaderName.textContent = "Route";
-                document.getElementById('imgLabelAbove1').textContent = "Routes";
-                document.getElementById('imgLabelBelow1').textContent = "Routes";
-                document.getElementById('imgLabelBelow30').textContent = "Routes";
             } else {
                 titleEl.textContent = "Kattuputhur MCC Center-Wise MBRT Report";
-                tableHeaderName.textContent = "Center Code";
-                document.getElementById('imgLabelAbove1').textContent = "Centers";
-                document.getElementById('imgLabelBelow1').textContent = "Centers";
-                document.getElementById('imgLabelBelow30').textContent = "Centers";
             }
 
             let formattedDisplayDate = filterDate;
@@ -1477,8 +2165,17 @@
                 const parts = filterDate.split('-');
                 if(parts.length === 3) formattedDisplayDate = `${parts[2]}.${parts[1]}.${parts[0].slice(-2)}`;
             } catch(e) {}
-
             subtitleEl.textContent = `Date: ${formattedDisplayDate} | Shift: ${filterShiftVal}`;
+
+            const theadTr = document.getElementById('imgExportTheadTr');
+            theadTr.innerHTML = `
+                <th style="padding: 11px 14px; font-weight: 800; text-align: left;"><span id="imgTableHeaderName">${currentMode === 'route' ? 'Route' : 'Center Code'}</span></th>
+                <th style="padding: 11px 14px; font-weight: 800; text-align: center;">Current hr</th>
+                <th style="padding: 11px 14px; font-weight: 800; text-align: center;">Prev hr</th>
+                <th style="padding: 11px 14px; font-weight: 800; text-align: center;">Improve</th>
+                <th style="padding: 11px 14px; font-weight: 800; text-align: center;">Qty (L)</th>
+                <th style="padding: 11px 14px; font-weight: 800; text-align: left;">Remark</th>
+            `;
 
             let above1 = 0, below1 = 0, below30 = 0;
             filtered.forEach(i => {
@@ -1487,20 +2184,18 @@
                 else if(i.rawMinutes < 30) below30++;
             });
 
-            document.getElementById('imgStatAbove1').textContent = above1;
-            document.getElementById('imgStatBelow1').textContent = below1;
-            document.getElementById('imgStatBelow30').textContent = below30;
+            document.getElementById('imgExportStatsInner').innerHTML = `
+                <span style="padding: 5px 12px; border-radius: 8px; background: #ecfdf5; color: #065f46; font-weight: 700; font-size: 11px; border: 1px solid #a7f3d0;">&gt;1 Hr: <span>${above1}</span> ${currentMode === 'route' ? 'Routes' : 'Centers'}</span>
+                <span style="padding: 5px 12px; border-radius: 8px; background: #fffbeb; color: #92400e; font-weight: 700; font-size: 11px; border: 1px solid #fde68a;">30M - 1 Hr: <span>${below1}</span> ${currentMode === 'route' ? 'Routes' : 'Centers'}</span>
+                <span style="padding: 5px 12px; border-radius: 8px; background: #fff1f2; color: #9f1239; font-weight: 700; font-size: 11px; border: 1px solid #fecdd3;">&lt;30: <span>${below30}</span> ${currentMode === 'route' ? 'Routes' : 'Centers'}</span>
+            `;
 
             const tbody = document.getElementById('imgExportTbody');
             tbody.innerHTML = filtered.map((row) => {
                 const isPos = !row.improveStr.includes('▼');
                 const diffColor = isPos ? '#0d9488' : '#e11d48';
-
                 const m = row.rawMinutes;
-                let currHrColor = '#2b9348';
-                if (m < 30) currHrColor = '#e11d48';
-                else if (m <= 60) currHrColor = '#d97706';
-
+                let currHrColor = m < 30 ? '#e11d48' : (m <= 60 ? '#d97706' : '#2b9348');
                 let shadeBarColor = m < 30 ? '#e11d48' : (m <= 60 ? '#d97706' : '#2b9348');
 
                 return `
@@ -1518,6 +2213,7 @@
                 `;
             }).join('');
 
+            document.getElementById('captureTableContent').style.width = 'fit-content';
             document.getElementById('imagePreviewModal').classList.add('open');
         }
 
@@ -1529,13 +2225,13 @@
                 const canvas = await html2canvas(captureElement, { 
                     scale: 3, 
                     backgroundColor: '#ffffff',
-                    width: captureElement.scrollWidth + 10,
-                    windowWidth: captureElement.scrollWidth + 10
+                    width: captureElement.scrollWidth,
+                    windowWidth: captureElement.scrollWidth + 50
                 });
                 const image = canvas.toDataURL("image/jpeg", 1.0);
                 const link = document.createElement('a');
                 link.href = image;
-                link.download = `Kattuputhur_MCC_${currentMode}_MBRT_Report_${document.getElementById('reportDate').value}.jpg`;
+                link.download = `Kattuputhur_MCC_${currentMode}_Report_${document.getElementById('reportDate').value}.jpg`;
                 link.click();
                 closeImagePreviewModal();
             } catch (err) {
@@ -1566,23 +2262,10 @@
                             let improveStr = prevMins > 0 ? ((diff >= 0 ? "▲ +" : "▼ ") + `${Math.abs(diff)} min`) : "+0 min";
 
                             return {
-                                id: r.id || `MBRT_${Date.now()}`,
-                                tokenNo: 1,
-                                mode: 'route',
-                                date: r.date,
-                                shift: r.shift,
-                                name: r.route,
-                                routeName: r.route,
-                                centerCode: '',
-                                currentHrStr: totalMins >= 60 ? `${Math.floor(totalMins/60)} hr ${totalMins%60} min` : `${totalMins} min`,
-                                rawMinutes: totalMins,
+                                id: r.id || `MBRT_${Date.now()}`, tokenNo: 1, mode: 'route', date: cleanDatabaseDate(r.date), shift: r.shift, name: r.route, routeName: r.route, centerCode: '',
+                                currentHrStr: totalMins >= 60 ? `${Math.floor(totalMins/60)} hr ${totalMins%60} min` : `${totalMins} min`, rawMinutes: totalMins,
                                 prevHrStr: prevMins > 0 ? (prevMins >= 60 ? `${Math.floor(prevMins/60)} hr ${prevMins%60} min` : `${prevMins} min`) : "-",
-                                rawPrevMinutes: prevMins,
-                                improveStr: improveStr,
-                                qty: r.qty || '0',
-                                remark: r.remark || '-',
-                                timeRange: r.timeRange || '-',
-                                updatedAt: r.updatedAt || Date.now()
+                                rawPrevMinutes: prevMins, improveStr, qty: r.qty || '0', remark: r.remark || '-', timeRange: r.timeRange || '-', updatedAt: r.updatedAt || Date.now()
                             };
                         });
                     }
@@ -1594,30 +2277,24 @@
                             const diff = totalMins - prevMins;
                             let improveStr = prevMins > 0 ? ((diff >= 0 ? "▲ +" : "▼ ") + `${Math.abs(diff)} min`) : "+0 min";
 
-                            const fullName = `${c.route} - ${c.centerCode}`;
+                            const fullName = `${c.route} - Ctr ${c.centerCode}`;
                             return {
-                                id: c.id || `MBRTC_${Date.now()}`,
-                                tokenNo: 1,
-                                mode: 'center',
-                                date: c.date,
-                                shift: c.shift,
-                                name: fullName,
-                                routeName: c.route,
-                                centerCode: c.centerCode,
-                                currentHrStr: totalMins >= 60 ? `${Math.floor(totalMins/60)} hr ${totalMins%60} min` : `${totalMins} min`,
-                                rawMinutes: totalMins,
+                                id: c.id || `MBRTC_${Date.now()}`, tokenNo: 1, mode: 'center', date: cleanDatabaseDate(c.date), shift: c.shift, name: fullName, routeName: c.route, centerCode: c.centerCode,
+                                currentHrStr: totalMins >= 60 ? `${Math.floor(totalMins/60)} hr ${totalMins%60} min` : `${totalMins} min`, rawMinutes: totalMins,
                                 prevHrStr: prevMins > 0 ? (prevMins >= 60 ? `${Math.floor(prevMins/60)} hr ${prevMins%60} min` : `${prevMins} min`) : "-",
-                                rawPrevMinutes: prevMins,
-                                improveStr: improveStr,
-                                qty: c.qty || '0',
-                                remark: c.remark || '-',
-                                timeRange: c.timeRange || '-',
-                                updatedAt: c.updatedAt || Date.now()
+                                rawPrevMinutes: prevMins, improveStr, qty: c.qty || '0', remark: c.remark || '-', timeRange: c.timeRange || '-', updatedAt: c.updatedAt || Date.now()
                             };
                         });
                     }
 
-                    localStorage.setItem('mbrt_v33_db', JSON.stringify(db));
+                    if (Array.isArray(result.spoilage)) {
+                        db.spoilage = result.spoilage.map(s => ({
+                            id: s.id || `SPOIL_${Date.now()}`, date: cleanDatabaseDate(s.date), shift: s.shift, centerCode: String(s.centerCode),
+                            name: `Center Code: ${s.centerCode}`, spoilageType: s.spoilageType || s.type || 'Alcohol 65%', qty: parseFloat(s.qty) || 0, remark: s.remark || '-', updatedAt: s.updatedAt || Date.now()
+                        }));
+                    }
+
+                    localStorage.setItem('mbrt_v45_db', JSON.stringify(db));
                     renderReports();
                     renderCalendar();
                     if (showAlert && statusEl) {
@@ -1643,27 +2320,14 @@
                     action: "syncAll",
                     payload: {
                         mbrt: db.route.map(r => ({
-                            id: r.id, date: r.date, shift: r.shift,
-                            route: r.routeName || r.name,
-                            currentMinutes: r.rawMinutes,
-                            prevMinutes: r.rawPrevMinutes || 0,
-                            qty: parseFloat(r.qty) || 0,
-                            remark: r.remark || '-',
-                            timeRange: r.timeRange || '-',
-                            updatedAt: r.updatedAt || Date.now()
+                            id: r.id, date: r.date, shift: r.shift, route: r.routeName || r.name, currentMinutes: r.rawMinutes, prevMinutes: r.rawPrevMinutes || 0, qty: parseFloat(r.qty) || 0, remark: r.remark || '-', timeRange: r.timeRange || '-', updatedAt: r.updatedAt || Date.now()
                         })),
                         mbrtCenter: db.center.map(c => ({
-                            id: c.id, date: c.date, shift: c.shift,
-                            route: c.routeName || c.name.split(' - ')[0],
-                            centerCode: c.centerCode || c.name.split(' - ')[1] || '',
-                            currentMinutes: c.rawMinutes,
-                            prevMinutes: c.rawPrevMinutes || 0,
-                            qty: parseFloat(c.qty) || 0,
-                            remark: c.remark || '-',
-                            timeRange: c.timeRange || '-',
-                            updatedAt: c.updatedAt || Date.now()
+                            id: c.id, date: c.date, shift: c.shift, route: c.routeName || c.name.split(' - Ctr ')[0], centerCode: c.centerCode || c.name.split(' - Ctr ')[1] || '', currentMinutes: c.rawMinutes, prevMinutes: c.rawPrevMinutes || 0, qty: parseFloat(c.qty) || 0, remark: c.remark || '-', timeRange: c.timeRange || '-', updatedAt: c.updatedAt || Date.now()
                         })),
-                        spoilage: [],
+                        spoilage: db.spoilage.map(s => ({
+                            id: s.id, date: s.date, shift: s.shift, centerCode: s.centerCode, spoilageType: s.spoilageType, type: s.spoilageType, qty: parseFloat(s.qty) || 0, remark: s.remark || '-', updatedAt: s.updatedAt || Date.now()
+                        })),
                         deletedIds: purgedIds
                     }
                 };
@@ -1688,55 +2352,67 @@
             }
         }
 
-        function exportJsonBackup() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
-            const downloadAnchor = document.createElement('a');
-            downloadAnchor.setAttribute("href", dataStr);
-            downloadAnchor.setAttribute("download", `MBRT_Backup_${new Date().toISOString().split('T')[0]}.json`);
-            document.body.appendChild(downloadAnchor);
-            downloadAnchor.click();
-            downloadAnchor.remove();
-        }
-
-        function importJsonBackup(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const importedData = JSON.parse(e.target.result);
-                    if (importedData.route && importedData.center) {
-                        db = importedData;
-                        localStorage.setItem('mbrt_v33_db', JSON.stringify(db));
-                        renderReports();
-                        renderCalendar();
-                        alert("JSON Backup imported successfully!");
-                        closeSettingsModal();
-                    } else { alert("Invalid JSON format structure."); }
-                } catch (err) { alert("Failed to parse JSON file."); }
-            };
-            reader.readAsText(file);
-        }
-
         function exportToExcelXlsx() {
+            if (currentMode === 'statement') {
+                let filtered = getFilteredStatementData();
+                sortRecordsByDateAndShift(filtered);
+
+                if(filtered.length === 0) { alert("No statement records found for export."); return; }
+
+                let wsData = [
+                    ["Kattuputhur MCC Spoilage Statement Report"],
+                    [],
+                    ["Date", "Shift", "Center", "Spoilage Type", "Quantity (L)", "Remark"]
+                ];
+                let totalSpl = 0;
+                filtered.forEach(row => {
+                    totalSpl += parseFloat(row.qty) || 0;
+                    wsData.push([row.date, row.shift, row.centerCode, row.spoilageType, row.qty, row.remark]);
+                });
+                wsData.push([]);
+                wsData.push([`Total Spoilage Qty : ${totalSpl.toFixed(2)} Lit`]);
+
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Statement Report");
+                XLSX.writeFile(wb, `Kattuputhur_MCC_Spoilage_Statement.xlsx`);
+                return;
+            }
+
             const filterDate = document.getElementById('reportDate').value;
             const filterShiftVal = document.getElementById('reportShift').value;
             const filterShift = filterShiftVal.includes('Morning') || filterShiftVal === 'M' ? 'M' : 'E';
 
-            let filtered = db[currentMode].filter(item => item.date === filterDate && item.shift === filterShift);
-            
-            if (currentMode === 'center') {
-                filtered.sort((a, b) => {
-                    let rCmp = (a.routeName || '').localeCompare(b.routeName || '');
-                    if (rCmp !== 0) return rCmp;
-                    return String(a.centerCode || '').localeCompare(String(b.centerCode || ''), undefined, {numeric: true});
+            if (currentMode === 'spoilage') {
+                let filtered = db.spoilage.filter(item => item.date === filterDate && item.shift === filterShift);
+                if(filtered.length === 0) { alert("No spoilage records found for export in this shift."); return; }
+
+                let wsData = [
+                    ["Kattuputhur MCC Spoilage Report"],
+                    [`Date: ${filterDate}`, `Shift: ${filterShiftVal}`],
+                    [],
+                    ["Center", "Spoilage Type", "Quantity (L)", "30 Days Remark"]
+                ];
+                let totalSpl = 0;
+                filtered.forEach(row => {
+                    totalSpl += parseFloat(row.qty) || 0;
+                    wsData.push([row.centerCode, row.spoilageType, row.qty, row.remark]);
                 });
-            } else {
-                filtered.sort((a, b) => a.tokenNo - b.tokenNo);
+                wsData.push([]);
+                wsData.push([`Total Spoilage Qty : ${totalSpl.toFixed(2)} Lit`]);
+
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Spoilage Report");
+                XLSX.writeFile(wb, `Kattuputhur_MCC_Spoilage_Report_${filterDate}.xlsx`);
+                return;
             }
 
+            let filtered = db[currentMode].filter(item => item.date === filterDate && item.shift === filterShift);
             if(filtered.length === 0) { alert("No records found for export in this shift."); return; }
 
+            let excelTitle = currentMode === 'route' ? "Kattuputhur MCC Route-wise MBRT Report" : "Kattuputhur MCC Center-Wise MBRT Report";
+            let unitLabel = currentMode === 'route' ? "Routes" : "Centers";
             let above1Count = 0, below1Count = 0, below30Count = 0;
             filtered.forEach(i => {
                 if(i.rawMinutes > 60) above1Count++;
@@ -1744,25 +2420,18 @@
                 else if(i.rawMinutes < 30) below30Count++;
             });
 
-            let excelTitle = currentMode === 'route' ? "Kattuputhur MCC Route-wise MBRT Report" : "Kattuputhur MCC Center-Wise MBRT Report";
-            let unitLabel = currentMode === 'route' ? "Routes" : "Centers";
-
             let wsData = [
-                [excelTitle],
-                [`Date: ${filterDate}`, `Shift: ${filterShiftVal}`],
-                [],
+                [excelTitle], [`Date: ${filterDate}`, `Shift: ${filterShiftVal}`], [],
                 ["Route", "Start & End Time", "Current hr", "Prev hr", "Improve", "Qty (L)", "Remark"]
             ];
-
-            filtered.forEach((row) => {
+            filtered.forEach(row => {
                 wsData.push([row.name, row.timeRange || '-', row.currentHrStr, row.prevHrStr, row.improveStr, row.qty + " L", row.remark]);
             });
-
             wsData.push([]);
-            wsData.push(["Summary Statistics", "", "", "", "", "", ""]);
+            wsData.push(["Summary Statistics"]);
             wsData.push([">1 Hr", above1Count + " " + unitLabel]);
             wsData.push(["30M-1 Hr", below1Count + " " + unitLabel]);
-            wsData.push([">30", below30Count + " " + unitLabel]);
+            wsData.push(["<30", below30Count + " " + unitLabel]);
 
             const ws = XLSX.utils.aoa_to_sheet(wsData);
             const wb = XLSX.utils.book_new();
@@ -1771,38 +2440,111 @@
         }
 
         function openEditModal(mode, id) {
-            const record = db[mode].find(i => i.id === id);
-            if(!record) return;
+            document.getElementById('editRecordId').value = id;
+            document.getElementById('editRecordMode').value = mode;
 
-            document.getElementById('editRecordId').value = record.id;
-            const editRouteGroup = document.getElementById('editRouteGroup');
-            const editCenterCodeGroup = document.getElementById('editCenterCodeGroup');
+            const mbrtFields = document.getElementById('mbrtEditFields');
+            const spoilageFields = document.getElementById('spoilageEditFields');
+            const routeGroup = document.getElementById('editRouteGroup');
+            const centerCodeGroup = document.getElementById('editCenterCodeGroup');
 
-            if(mode === 'center') {
-                editCenterCodeGroup.classList.remove('hidden');
-                editRouteGroup.querySelector('label').textContent = "Parent Route";
-                document.getElementById('editRouteInput').value = record.routeName || record.name.split(' - ')[0];
-                document.getElementById('editCenterCodeInput').value = record.centerCode || record.name.split(' - ')[1] || '';
+            if (mode === 'spoilage') {
+                const record = db.spoilage.find(i => i.id === id);
+                if(!record) return;
+
+                document.getElementById('editModalHeaderTitle').textContent = "Edit Spoilage Entry";
+                mbrtFields.classList.add('hidden');
+                spoilageFields.classList.remove('hidden');
+                routeGroup.classList.add('hidden');
+                centerCodeGroup.classList.remove('hidden');
+
+                document.getElementById('editCenterCodeInput').value = record.centerCode;
+                
+                const typeSelect = document.getElementById('editSpoilageType');
+                const standardTypes = ["Cob positive", "Alcohol 65%", "Warning", "Sugar", "Urea", "Salt"];
+                if (standardTypes.includes(record.spoilageType)) {
+                    typeSelect.value = record.spoilageType;
+                    document.getElementById('editSpoilageCustomContainer').classList.add('hidden');
+                } else {
+                    typeSelect.value = "Manual Type";
+                    document.getElementById('editSpoilageCustomContainer').classList.remove('hidden');
+                    document.getElementById('editSpoilageCustomName').value = record.spoilageType;
+                }
+
+                document.getElementById('editQty').value = record.qty;
+                document.getElementById('editRemark').value = record.remark;
             } else {
-                editCenterCodeGroup.classList.add('hidden');
-                editRouteGroup.querySelector('label').textContent = "Route Name";
-                document.getElementById('editRouteInput').value = record.routeName || record.name;
+                const record = db[mode].find(i => i.id === id);
+                if(!record) return;
+
+                document.getElementById('editModalHeaderTitle').textContent = "Edit MBRT Record";
+                mbrtFields.classList.remove('hidden');
+                spoilageFields.classList.add('hidden');
+                routeGroup.classList.remove('hidden');
+
+                if(mode === 'center') {
+                    centerCodeGroup.classList.remove('hidden');
+                    routeGroup.querySelector('label').textContent = "Parent Route";
+                    document.getElementById('editRouteInput').value = record.routeName || record.name.split(' - Ctr ')[0];
+                    document.getElementById('editCenterCodeInput').value = record.centerCode || record.name.split(' - Ctr ')[1] || '';
+                } else {
+                    centerCodeGroup.classList.add('hidden');
+                    routeGroup.querySelector('label').textContent = "Route Name";
+                    document.getElementById('editRouteInput').value = record.routeName || record.name;
+                }
+
+                document.getElementById('editCurrHr').value = record.rawMinutes >= 60 ? Math.floor(record.rawMinutes / 60) : (record.rawMinutes > 0 ? 0 : '');
+                document.getElementById('editCurrMin').value = record.rawMinutes > 0 ? (record.rawMinutes % 60) : '';
+                document.getElementById('editPrevHr').value = (record.rawPrevMinutes || 0) >= 60 ? Math.floor((record.rawPrevMinutes || 0) / 60) : ((record.rawPrevMinutes || 0) > 0 ? 0 : '');
+                document.getElementById('editPrevMin').value = (record.rawPrevMinutes || 0) > 0 ? ((record.rawPrevMinutes || 0) % 60) : '';
+                document.getElementById('editQty').value = parseFloat(record.qty) || '';
+                document.getElementById('editRemark').value = record.remark;
             }
 
-            document.getElementById('editCurrHr').value = record.rawMinutes >= 60 ? Math.floor(record.rawMinutes / 60) : (record.rawMinutes > 0 ? 0 : '');
-            document.getElementById('editCurrMin').value = record.rawMinutes > 0 ? (record.rawMinutes % 60) : '';
-            document.getElementById('editPrevHr').value = (record.rawPrevMinutes || 0) >= 60 ? Math.floor((record.rawPrevMinutes || 0) / 60) : ((record.rawPrevMinutes || 0) > 0 ? 0 : '');
-            document.getElementById('editPrevMin').value = (record.rawPrevMinutes || 0) > 0 ? ((record.rawPrevMinutes || 0) % 60) : '';
-            document.getElementById('editQty').value = parseFloat(record.qty) || '';
-            document.getElementById('editRemark').value = record.remark;
-
             document.getElementById('editModal').classList.add('open');
+        }
+
+        function onEditSpoilageTypeChanged() {
+            const val = document.getElementById('editSpoilageType').value;
+            const container = document.getElementById('editSpoilageCustomContainer');
+            if (val === 'Manual Type') container.classList.remove('hidden');
+            else container.classList.add('hidden');
         }
 
         function closeEditModal() { document.getElementById('editModal').classList.remove('open'); }
 
         function saveEditedRecord() {
             const id = document.getElementById('editRecordId').value;
+            const mode = document.getElementById('editRecordMode').value;
+
+            if (mode === 'spoilage') {
+                const record = db.spoilage.find(i => i.id === id);
+                if(!record) return;
+
+                const centerCode = document.getElementById('editCenterCodeInput').value.trim();
+                if(!centerCode) { alert('Center code cannot be empty.'); return; }
+
+                let typeVal = document.getElementById('editSpoilageType').value;
+                if (typeVal === 'Manual Type') {
+                    typeVal = document.getElementById('editSpoilageCustomName').value.trim();
+                    if(!typeVal) { alert('Custom type name cannot be empty'); return; }
+                }
+
+                record.centerCode = centerCode;
+                record.name = `Center Code: ${centerCode}`;
+                record.spoilageType = typeVal;
+                record.qty = parseFloat(document.getElementById('editQty').value) || 0;
+                record.remark = document.getElementById('editRemark').value || '-';
+                record.updatedAt = Date.now();
+
+                localStorage.setItem('mbrt_v45_db', JSON.stringify(db));
+                closeEditModal();
+                renderReports();
+                renderCalendar();
+                syncWithGoogleSheet(true);
+                return;
+            }
+
             const record = db[currentMode].find(i => i.id === id);
             if(!record) return;
 
@@ -1812,7 +2554,7 @@
                 if(!centerCode) { alert('Center code cannot be empty.'); return; }
                 record.routeName = selectedRoute;
                 record.centerCode = centerCode;
-                record.name = `${selectedRoute} - ${centerCode}`;
+                record.name = `${selectedRoute} - Ctr ${centerCode}`;
             } else {
                 record.routeName = selectedRoute;
                 record.name = selectedRoute;
@@ -1840,7 +2582,7 @@
             record.remark = document.getElementById('editRemark').value || '-';
             record.updatedAt = Date.now();
 
-            localStorage.setItem('mbrt_v33_db', JSON.stringify(db));
+            localStorage.setItem('mbrt_v45_db', JSON.stringify(db));
             closeEditModal();
             renderReports();
             renderCalendar();
@@ -1851,8 +2593,8 @@
             if(confirm('Delete this record?')) {
                 db[mode] = db[mode].filter(i => i.id !== id);
                 if (purgedIds.indexOf(id) === -1) purgedIds.push(id);
-                localStorage.setItem('mbrt_v33_db', JSON.stringify(db));
-                localStorage.setItem('mbrt_v33_purged', JSON.stringify(purgedIds));
+                localStorage.setItem('mbrt_v45_db', JSON.stringify(db));
+                localStorage.setItem('mbrt_v45_purged', JSON.stringify(purgedIds));
                 renderReports();
                 renderCalendar();
                 syncWithGoogleSheet(true);
